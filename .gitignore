@@ -7,6 +7,11 @@
 /captures
 *.apk
 app/build/
+# مفاتيح توقيع الإصدار — عمرها ما تدخل الريبو (بتتولد في CI وبتتخزن
+# في GitHub Secrets بس). نسخة احتياطية برّه الريبو.
+*.jks
+*.keystore
+release.jks
 # مصدر llama.cpp (المرحلة 2) بييجي وقت البناء من الوسم المثبّت b12826
 # (خطوة Clone في CI) — مش ملفات في الريبو.
 app/src/main/cpp/llama.cpp/
