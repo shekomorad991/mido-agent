@@ -2,7 +2,7 @@ package com.sherif.localagent.brain.code_helper
 
 import android.content.Context
 import com.sherif.localagent.memory.AppDatabase
-import com.sherif.localagent.memory.TaskLog
+import com.sherif.localagent.memory.Lesson
 import com.sherif.localagent.routines.Routine
 
 /**
@@ -41,17 +41,10 @@ object CodeHelper {
         override val name: String = "مساعدة برمجية"
 
         override suspend fun execute(context: Context, db: AppDatabase): String {
-            // سجّل السؤال عشان يتصعّد لدان ويتحفظ كدرس بعدين (المرحلة 3).
-            val now = System.currentTimeMillis()
-            db.taskLogDao().insert(
-                TaskLog(
-                    taskName = name,
-                    command = command,
-                    result = "سؤال برمجي مسجّل — بانتظار التصعيد لدان",
-                    success = true,
-                    startedAt = now,
-                    finishedAt = now
-                )
+            // سجّل السؤال كدرس بانتظار التصعيد لدان (المرحلة 3) — من غير سجل تنفيذ
+            // تاني، عشان TaskRunner بيسجّل التنفيذ أصلًا (كان بيتسجل مرتين).
+            db.lessonDao().insert(
+                Lesson(title = command.take(80), rule = "", source = "PENDING")
             )
             return "سجّلت سؤالك البرمجي — الشرح والتصحيح الكامل بييجي مع النموذج المحلي في المرحلة 2"
         }
