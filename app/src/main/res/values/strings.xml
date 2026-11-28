@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  كل نصوص ميدو هنا — بالعربية المصرية.
+  اسم التطبيق في سطر واحد (app_name) عشان تغييره سهل.
+-->
+<resources>
+    <string name="app_name">ميدو</string>
+
+    <!-- حالة ميدو -->
+    <string name="agent_idle">ميدو في انتظار مهمة</string>
+    <string name="agent_busy">ميدو بينفذ: %1$s</string>
+    <string name="agent_done">خلصت</string>
+
+    <!-- الشاشة الرئيسية -->
+    <string name="command_hint">اكتب أمرك هنا…</string>
+    <string name="execute">نفّذ</string>
+    <string name="stop_now">إيقاف فوري</string>
+    <string name="quick_routines">روتينات سريعة</string>
+    <string name="open_gmail">افتح الجيميل</string>
+    <string name="cleanup">نظّف الملفات المؤقتة</string>
+    <string name="camera_whatsapp">صوّر وابعت لصديقي</string>
+    <string name="morning_report">تقرير الصباح</string>
+    <string name="recent_tasks">آخر المهام</string>
+    <string name="no_tasks_yet">لسه مفيش مهام — أول مهمة هتظهر هنا</string>
+
+    <!-- شريط التنقل -->
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_routines">الروتينات</string>
+    <string name="nav_learn">التعلم</string>
+    <string name="nav_log">السجل</string>
+    <string name="nav_settings">الإعدادات</string>
+
+    <!-- حالات -->
+    <string name="model_status_phase1">المخ المحلي: لسه في المرحلة 2 — دلوقتي روتينات ثابتة بس</string>
+    <string name="busy_subtitle">بيشتغل… هيبلغك لما يخلص</string>
+    <string name="unknown_command">لسه ما اتعلمتش الأمر ده — هيتعلم في المرحلة الجاية</string>
+    <string name="coming_soon">لسه في المراحل الجاية</string>
+    <string name="cleanup_empty_whitelist">القايمة البيضاء فاضية — ضيف مجلدات الأول من الإعدادات</string>
+    <string name="executing">ميدو بينفذ…</string>
+
+    <!-- خدمة الوصول -->
+    <string name="accessibility_service_label">ميدو — التحكم في الشاشة</string>
+    <string name="accessibility_service_description">ميدو بيستخدم خدمة الوصول عشان يشوف الشاشة ويدوس على الأزرار زي الإنسان، وينفذ المهام اللي بتطلبها منه. بيشتغل بس لما تطلب منه.</string>
+
+    <!-- قناة الإشعار -->
+    <string name="notification_channel_name">ميدو — حالة الوكيل</string>
+    <string name="notification_channel_desc">إشعار ثابت يوضح إن ميدو شغال ومستني مهمة، مع زر إيقاف فوري.</string>
+</resources>

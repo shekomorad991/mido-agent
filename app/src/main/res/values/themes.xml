@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- الثيم الأساسي — الواجهة نفسها بتتظبط بـ Compose (MidoTheme)، ده بس خلفية النافذة -->
+    <style name="Theme.Mido" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/mido_background</item>
+        <item name="android:textColor">@color/mido_text</item>
+    </style>
+</resources>

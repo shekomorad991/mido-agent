@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="mido_background">#0F2027</color>
+    <color name="mido_surface">#1B2A33</color>
+    <color name="mido_accent">#4FC3F7</color>
+    <color name="mido_text">#ECEFF1</color>
+    <color name="mido_muted">#90A4AE</color>
+    <color name="mido_success">#66BB6A</color>
+    <color name="mido_warning">#FFB74D</color>
+    <color name="mido_danger">#EF5350</color>
+    <color name="ic_mido_background">#0F2027</color>
+</resources>
