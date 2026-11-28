@@ -63,5 +63,12 @@ dependencies {
     ksp("androidx.room:room-compiler:2.6.1")
 
     // Shizuku — عمليات النظام المتقدمة بدون روت
-    implementation("dev.rikka.shizuku:api:13.1.5")
+    // TODO(Phase 2): migrate to bindUserService, then move to 13.x+ (newProcess removal planned for API 14)
+    // حكم كلود (28 نوفمبر 2026) بعد استشارة Gemini وQwen: التخفيض لـ 12.1.0 أفضل إصلاح للمرحلة 1.
+    val shizukuVersion = "12.1.0"
+    implementation("dev.rikka.shizuku:api:$shizukuVersion")
+    implementation("dev.rikka.shizuku:provider:$shizukuVersion")
+
+    // Coroutines — العمليات غير المتزامنة (ShizukuShell بيشتغل suspend)
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
 }
