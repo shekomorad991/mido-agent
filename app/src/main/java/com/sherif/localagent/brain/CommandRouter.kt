@@ -20,6 +20,17 @@ object CommandRouter {
     private val gmailWords = listOf("جيميل", "gmail", "البريد", "الايميل", "الإيميل", "الميل")
     private val cleanupWords = listOf("نظّف", "نظف", "تنظيف", "امسح المؤقت", "فضّي", "فضي")
 
+    /** مطابقة بالكلمة الكاملة مش بالجزء — «الميل» مبيطابقش «الميلاد»، و«فضي» مبيطابقش «فضيحة». */
+    private fun matches(text: String, keywords: List<String>): Boolean {
+        val tokens = text.lowercase()
+            .split(Regex("[\\s.,!؟?،؛:()\\[\\]\"']+"))
+            .filter { it.isNotEmpty() }
+        return keywords.any { keyword ->
+            val keywordTokens = keyword.lowercase().split(" ").filter { it.isNotEmpty() }
+            tokens.windowed(keywordTokens.size).any { it == keywordTokens }
+        }
+    }
+
     /** وجّه أمر نصي لأقرب روتين معروف. */
     fun route(command: String): Route {
         val text = command.trim()
@@ -29,10 +40,10 @@ object CommandRouter {
         if (CodeHelper.looksLikeCodeQuestion(text)) {
             return Route("مساعدة برمجية", CodeHelper.asRoutine(text))
         }
-        if (gmailWords.any { lower.contains(it) }) {
+        if (matches(lower, gmailWords)) {
             return Route("افتح الجيميل", OpenGmailRoutine)
         }
-        if (cleanupWords.any { lower.contains(it) }) {
+        if (matches(lower, cleanupWords)) {
             return Route("تنظيف الملفات المؤقتة", CleanupRoutine)
         }
 
