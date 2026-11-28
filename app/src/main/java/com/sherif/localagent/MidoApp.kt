@@ -1,6 +1,7 @@
 package com.sherif.localagent
 
 import android.app.Application
+import com.sherif.localagent.channel.ChannelState
 import com.sherif.localagent.memory.AppDatabase
 
 /**
@@ -14,6 +15,8 @@ class MidoApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // حالة القناة المحفوظة (مفعلة/مطفية، وضع USB) — قبل ما الخدمة تقراها.
+        ChannelState.init(this)
         // لا شغل تقيل هنا — ميدو خفيف: الخدمة بتتفتح من الشاشة الرئيسية بس.
     }
 }
