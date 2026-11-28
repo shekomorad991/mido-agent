@@ -143,6 +143,13 @@ Java_com_sherif_localagent_LlamaBridge_nativeGenerate(
     float tok_per_sec = -1.0f;
     int n_generated = 0;
 
+    // مهم: مسح ذاكرة KV قبل كل توليد جديد. من غيره، رموز البرومبت
+    // (المواضع 0..n-1) بتتصادم مع رموز التوليد السابق في نفس السياق،
+    // وllama_process بيرفض الدفعة (رجع ≠ 0) — ده سبب فشل تشغيل 4 خيوط
+    // في أول قياس على الهاتف (التشغيل الأول على سياق نظيف نجح، التاني فشل).
+    // الدالة اتحققت ضد llama.h في b12826: llama_get_memory + llama_memory_clear.
+    llama_memory_clear(llama_get_memory(handle->ctx), true);
+
     // 1) ترميز البرومبت (BOS/EOS حسب إعدادات النموذج).
     std::vector<llama_token> prompt_tokens(1024);
     int n_prompt = llama_tokenize(
