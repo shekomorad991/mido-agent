@@ -29,6 +29,18 @@ object LlamaBridge {
     external fun nativeSetThreads(handle: Long, nThreads: Int)
 
     /**
+     * توليد greedy مقيّد بقواعد GBNF — الناتج لازم يطابق القواعد حرفيًا
+     * (JSON صحيح بالشكل المطلوب). نفس نتيجة nativeGenerate (3 قيم)، و-1 فشل.
+     */
+    external fun nativeGenerateJson(
+        handle: Long,
+        prompt: String,
+        maxTokens: Int,
+        grammar: String,
+        callback: TokenCallback
+    ): FloatArray
+
+    /**
      * توليد greedy من برومبت. يرجع FloatArray من 3 قيم:
      * [0] TTFT بالمللي ثانية (من بداية التوليد لحد أول رمز)،
      * [1] كلمات/ثانية في فك التشفير،
