@@ -7,6 +7,7 @@ import com.sherif.localagent.MidoApp
 import com.sherif.localagent.brain.CommandRouter
 import com.sherif.localagent.brain.LocalBrain
 import com.sherif.localagent.brain.code_helper.CodeHelper
+import com.sherif.localagent.routines.UnknownRoutine
 import com.sherif.localagent.memory.TaskLog
 import com.sherif.localagent.service.AgentState
 import com.sherif.localagent.service.AgentStatus
@@ -43,13 +44,23 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /**
      * نفّذ أمر نصي من شريف.
-     * المرحلة 2: المخ المحلي بيحاول الأول (لو ملف النموذج موجود) —
-     * بيفهم الأمر الحر وبيحوّله لنية. أي فشل في المخ (تحميل، توليد،
-     * JSON) بيرجع بهدوء للمطابقة بالكلمات (المرحلة 1) — ميدو مبيقفش.
+     * الترتيب (تصحيح شريف 28 نوفمبر 2026): الروتينات المعروفة الأول —
+     * المطابقة بالكلمات فورية ومن غير ما النموذج يشتغل أصلًا. لو الأمر
+     * مش معروف هناك، يروح للمخ المحلي يفهمه ويترجمه لفعل. لو المخ
+     * معرفوش كمان، الرد الصريح «أمر غير معروف» — ميدو مبيألفش.
+     * الترتيب ده بيخلي الأوامر المعروفة فورية (<1 ث)، والنموذج
+     * (~7–11 ث) بيشتغل بس على الجديد والحر.
      */
     fun runCommand(command: String) {
         viewModelScope.launch {
             _lastReport.value = "ميدو بيفكر…"
+            // 1) معروف؟ نفّذه فورًا من غير النموذج.
+            val route = CommandRouter.route(command)
+            if (route.routine !is UnknownRoutine) {
+                _lastReport.value = runner.runRoute(route, command)
+                return@launch
+            }
+            // 2) مش معروف → المخ يفهمه (لو ملف النموذج موجود).
             val decision = if (LocalBrain.isModelPresent()) {
                 LocalBrain.classify(command)
             } else {
