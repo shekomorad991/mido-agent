@@ -12,6 +12,9 @@ name: Mido Android CI
 on:
   push:
     branches: [ main ]
+    # وسوم الإصدار (v*) بتشغّل مهمة الإصدار الموقعة — فلتر المسارات
+    # مبيتطبقش على دفعات الوسوم أصلًا (بينطبق على الفروع بس).
+    tags: [ 'v*' ]
     # تعديلات المستندات بس (README وأي md) مبتشغّلش البناء — توفير دقايق.
     paths:
       - 'app/**'
@@ -51,6 +54,8 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # مهمة التطوير للفروع بس — الوسوم ليها مهمة الإصدار تحت.
+    if: github.ref_type == 'branch'
     # حكم كلود: بناء نيتف معلّق بيحرق دقايق — سقف 30 دقيقة.
     timeout-minutes: 30
     steps:
@@ -126,6 +131,8 @@ jobs:
 
   build-windows:
     runs-on: windows-latest
+    # مهمة التطوير للفروع بس — الوسوم ليها مهمة الإصدار تحت.
+    if: github.ref_type == 'branch'
     # حكم كلود: سقف 25 دقيقة (دقيقة ويندوز = دقيقتين من الرصيد).
     timeout-minutes: 25
     steps:
@@ -180,3 +187,70 @@ jobs:
           name: mido-debug-apk-windows
           path: app\build\outputs\apk\debug\app-debug.apk
           if-no-files-found: error
+
+  # مهمة الإصدار الموقعة — بتشتغل على وسوم الإصدار بس (v*)، وعمرها ما
+  # بتشتغل على PRs من فوركات (الوسوم مبتتعملش غير في الريبو نفسه،
+  # والـ secrets مش متاحة أصلًا للفوركات).
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Checkout llama.cpp (pinned SHA)
+        uses: actions/checkout@v5
+        with:
+          repository: ggml-org/llama.cpp
+          ref: ${{ env.LLAMA_SHA }}
+          path: app/src/main/cpp/llama.cpp
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Install NDK + CMake
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;${{ env.NDK_VERSION }}" "cmake;${{ env.CMAKE_VERSION }}"
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Cache native build
+        uses: actions/cache@v4
+        with:
+          path: app/.cxx
+          key: cxx-${{ runner.os }}-ndk${{ env.NDK_VERSION }}-cmake${{ env.CMAKE_VERSION }}-${{ env.LLAMA_SHA }}-${{ hashFiles('app/src/main/cpp/CMakeLists.txt', 'app/src/main/cpp/*.cpp', 'app/src/main/cpp/*.h', 'app/build.gradle.kts') }}
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      # مفتاح الإصدار بيتفك من GitHub Secrets لملف مؤقت — عمره ما بيظهر
+      # في السجلات، وبيتمسح في الآخر حتى لو البناء فشل (if: always).
+      - name: Decode release keystore
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "RELEASE_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
+      - name: Build release APK
+        env:
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease --stacktrace
+
+      - name: Upload release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mido-release-apk
+          path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+
+      - name: Delete keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
