@@ -124,7 +124,8 @@ fun MainScreen(viewModel: MainViewModel = viewModel()) {
                 )
             }
             item {
-                StatusCard(status)
+                val brainReady by viewModel.brainReady.collectAsState()
+                StatusCard(status, brainReady)
             }
             // ——— حقل الأمر ———
             item {
@@ -263,13 +264,15 @@ fun MainScreen(viewModel: MainViewModel = viewModel()) {
 
 /** بطاقة حالة ميدو: خمول ولا بينفذ — مع سطر يوضح وضع المخ المحلي. */
 @Composable
-private fun StatusCard(status: AgentStatus) {
+private fun StatusCard(status: AgentStatus, brainReady: Boolean) {
     val text = when (status) {
         is AgentStatus.Idle -> "ميدو في انتظار مهمة"
         is AgentStatus.Busy -> "ميدو بينفذ: ${status.taskName}"
     }
     val sub = when (status) {
-        is AgentStatus.Idle -> "المخ المحلي: لسه في المرحلة 2 — دلوقتي روتينات ثابتة بس"
+        is AgentStatus.Idle ->
+            if (brainReady) "المخ المحلي: شغال — بيفهم الأوامر الحرة"
+            else "المخ المحلي: لسه في المرحلة 2 — دلوقتي روتينات ثابتة بس"
         is AgentStatus.Busy -> "بيشتغل… هيبلغك لما يخلص"
     }
     Card(
