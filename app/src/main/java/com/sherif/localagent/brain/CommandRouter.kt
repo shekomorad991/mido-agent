@@ -3,6 +3,7 @@ package com.sherif.localagent.brain
 import com.sherif.localagent.brain.code_helper.CodeHelper
 import com.sherif.localagent.routines.CleanupRoutine
 import com.sherif.localagent.routines.OpenGmailRoutine
+import com.sherif.localagent.routines.ReadFirstEmailRoutine
 import com.sherif.localagent.routines.Routine
 import com.sherif.localagent.routines.UnknownRoutine
 
@@ -17,8 +18,25 @@ object CommandRouter {
     /** نتيجة التوجيه: الروتين المناسب + الاسم اللي يظهر في الإشعار والتقرير. */
     data class Route(val displayName: String, val routine: Routine)
 
-    private val gmailWords = listOf("جيميل", "gmail", "البريد", "الايميل", "الإيميل", "الميل")
+    private val gmailWords = listOf("جيميل", "gmail", "البريد", "الايميل", "الإيميل", "الميل", "رسايل", "رسائل")
     private val cleanupWords = listOf("نظّف", "نظف", "تنظيف", "امسح المؤقت", "فضّي", "فضي")
+
+    /**
+     * «اقرأ أول رسالة» + كلمة بريد = اقرأ أول رسالة في الجيميل
+     * (حكم كلود 28 نوفمبر 2026: حتمي في الموجّه، من غير ما المخ يشتغل).
+     * الفعل هو اللي بيفصل القراية عن الفتح: «افتح الجيميل» لوحدها
+     * مفيهاش فعل قراية، فبتروح لفتح الجيميل عادي.
+     */
+    private fun isReadEmail(text: String): Boolean {
+        val tokens = text.lowercase()
+            .split(Regex("[\\s.,!؟?،؛:()\\[\\]\"']+"))
+            .filter { it.isNotEmpty() }
+            .map { normalizeToken(it) }
+        val hasVerb = tokens.contains("اقرا") ||
+            tokens.windowed(2).any { it == listOf("اول", "رساله") }
+        val hasMail = tokens.any { it in listOf("ميل", "جيميل", "بريد", "رساله") }
+        return hasVerb && hasMail
+    }
 
     /** مطابقة بالكلمة الكاملة مش بالجزء — «الميل» مبيطابقش «الميلاد»، و«فضي» مبيطابقش «فضيحة». */
     private fun matches(text: String, keywords: List<String>): Boolean {
@@ -62,6 +80,10 @@ object CommandRouter {
         // أسئلة البرمجة والكود ليها مساعدها الخاص (حتى في المرحلة 1 كهيكل).
         if (CodeHelper.looksLikeCodeQuestion(text)) {
             return Route("مساعدة برمجية", CodeHelper.asRoutine(text))
+        }
+        // القراية قبل الفتح — «اقرأ أول رسالة في الجيميل» فيها كلمة «جيميل».
+        if (isReadEmail(lower)) {
+            return Route("اقرأ أول رسالة في الجيميل", ReadFirstEmailRoutine)
         }
         if (matches(lower, gmailWords)) {
             return Route("افتح الجيميل", OpenGmailRoutine)
