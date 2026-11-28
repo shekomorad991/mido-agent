@@ -10,10 +10,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AssistChip
@@ -38,6 +40,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sherif.localagent.identity.MidoIdentity
@@ -75,7 +78,7 @@ fun MainScreen(viewModel: MainViewModel = viewModel()) {
                 NavigationBarItem(
                     selected = false,
                     onClick = { comingSoon(scope, snackbar) },
-                    icon = { Icon(Icons.Filled.List, contentDescription = null) },
+                    icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = null) },
                     label = { Text("الروتينات") }
                 )
                 NavigationBarItem(
@@ -124,7 +127,16 @@ fun MainScreen(viewModel: MainViewModel = viewModel()) {
                     onValueChange = { command = it },
                     modifier = Modifier.fillMaxWidth(),
                     placeholder = { Text("اكتب أمرك هنا…") },
-                    singleLine = true
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                    keyboardActions = KeyboardActions(
+                        onSend = {
+                            if (command.isNotBlank()) {
+                                viewModel.runCommand(command)
+                                command = ""
+                            }
+                        }
+                    )
                 )
             }
             item {
