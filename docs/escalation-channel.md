@@ -47,9 +47,9 @@ nothing is exposed to the public internet. WireGuard is the independent
 fallback for when you don't want to depend on Tailscale's coordination
 servers. `adb reverse` is the offline fallback for a wired desk setup.
 
-> The phone runs **no TCP service yet** — the listener in §4 is Phase 3
-> work. The networks above are already joined and verified; the channel
-> software is what remains to build.
+> The phone now runs the channel server (Ktor CIO 2.3.12, port 18780,
+> bound to the private IP only) — see §4 and §10. The networks above
+> are already joined and verified.
 
 ---
 
@@ -82,9 +82,12 @@ Two scopes. Read is safe to grant broadly; write is always gated.
 
 ## 4. The phone side — a small local server
 
-Mido runs a minimal embedded HTTP server (Ktor or equivalent, single
-dependency) that listens **only on the private-network interface**
-(Tailscale/WireGuard IP) on port **`18780`** — never on a public interface.
+Mido runs a minimal embedded HTTP server (**Ktor CIO 2.3.12**, implemented
+in `channel/ChannelServer.kt`) that listens **only on the private-network
+interface** (Tailscale/WireGuard IP) on port **`18780`** — never on a public
+interface, never on `0.0.0.0`, never falling back silently to another
+address. Loopback (`127.0.0.1`) is allowed only when the explicit "USB mode"
+toggle in the app is ON.
 
 ### Endpoints
 
@@ -237,6 +240,52 @@ if the PC retries.
 
 ## 10. Status
 
-**Design only — not built yet.** The networks are ready (Tailscale joined
-and verified; WireGuard hub verified over Wi-Fi). The phone runs no TCP
-service until this design is implemented in Phase 3.
+**✅ Implemented (v0.2.0, 28 Nov 2026) — CI verification pending, no
+phone-side live test yet.**
+
+- ✅ Ktor CIO 2.3.12 server on port 18780, bound to the private IP only
+  (Tailscale `100.64.0.0/10` first, WireGuard `10.6.0.0/24` second,
+  loopback only in USB mode); rebinds on network changes; stops + shows
+  "server offline" in the notification when no private address exists.
+- ✅ All endpoints: `POST /pair`, `GET /status`, `POST /command`
+  (200 within ~20s / 202 + job id / 423 when busy),
+  `GET /jobs/{id}`, `GET/POST /routines`, `POST /brain/ask`
+  (same single TaskRunner slot as commands; 503 on severe thermal),
+  `POST /brain/model` (filename only, canonical-path check inside the
+  app's `models/` directory), `POST /escalate`, `POST /help`,
+  `GET /logs` (tokens redacted), `GET /events` (SSE via
+  `respondTextWriter`, no Ktor 3 SSE plugin).
+- ✅ Auth: 32-byte SecureRandom tokens (Bearer header only), hash-only
+  storage in Room (`channel_tokens`), 6-digit single-use pairing code
+  (10-minute expiry, 5 failed attempts invalidate it, compared with
+  `MessageDigest.isEqual`), pairing grants READ only, write scope needs a
+  phone-side approval tap; read tokens 24h, write tokens 8h, each bound
+  to its source IP.
+- ✅ Approval: enforced **inside** TaskRunner (not the HTTP layer) —
+  irreversible actions from the channel wait up to 120s for a phone tap
+  while the TaskRunner slot stays held; auto-deny on timeout; the client
+  polls `GET /jobs/{id}` (`awaiting_approval` / `running` / `done` /
+  `denied` / `expired`).
+- ✅ Security: 256 KB body cap (Content-Length check + enforced while
+  reading), request timeouts, generic 500s (never stack traces), tokens
+  never in URLs, Authorization redacted in logs and `/logs` output.
+- ✅ UI: Channel screen in the Settings tab (ON/OFF toggle default OFF,
+  IP + port + status, Pair screen, USB-mode toggle with warning, pending
+  approvals with approve/deny) + a Channel card on the main tab.
+- ✅ PC client: `tools/mido_client.py` (urllib only) — `pair`, `status`,
+  `cmd`, `job`, `logs [--follow]`.
+- ✅ Release signing from GitHub Secrets only; release job runs on `v*`
+  tags and deletes the keystore with `if: always()`.
+
+**Known limits (still open):**
+- No live test on the phone yet — the build is verified by CI only
+  (the VM has no Android SDK). Pairing, approval flow, rebind and the
+  release APK still need a real-device run.
+- `/escalate` returns the *approved* decision + lesson only after the
+  phone-side review; the reply contract in §6.1 assumes the reviewer
+  supplies or approves the proposal.
+- `/brain/model` accepts files only from the app's internal `models/`
+  directory — the Downloads model (`Qwen2.5-1.5B`) must be copied there
+  first (a file-picker for this is still missing).
+- The design doc's §5 step 3 ("mutual verification") is implemented as
+  device-name/IP binding at pairing, not as a separate handshake.
