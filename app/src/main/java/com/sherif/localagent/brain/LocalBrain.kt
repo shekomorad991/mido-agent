@@ -1,5 +1,7 @@
 package com.sherif.localagent.brain
 
+import android.util.Log
+import com.sherif.localagent.BuildConfig
 import com.sherif.localagent.LlamaBridge
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -22,9 +24,16 @@ import org.json.JSONObject
  * 2) قواعد GBNF بتقيّد التوليد حرفيًا على شكل JSON واحد ثابت — النموذج
  *    مبيقدرش يخرج عن الشكل ده أصلًا (العينة مقيّدة قبل الاختيار).
  * 3) تعليمات النظام قصيرة وبالإنجليزي (النموذج أقوى فيه) — البرومبت
- *    الكامل حوالي 60 رمز، فأول رد بييجي في ~3 ثواني.
+ *    الكامل حوالي 140-150 رمز بعد دمج حكم كلود (28 نوفمبر 2026):
+ *    تعريفات فئوية + قاعدة سلبية («الرسايل/الإيميلات مش تنظيف أبدًا»)
+ *    + 3 أمثلة بس للفئات الملتبسة (الغلط نفسه، التنظيف، البرمجة).
  * 4) أي فشل (ملف مش موجود، تحميل فشل، JSON مش سليم) بيرجع null —
  *    والمتصل بيرجع للمطابقة بالكلمات (المرحلة 1)، فميدو مبيقفش أبدًا.
+ * 5) تصحيح حتمي بعد التصنيف (حكم كلود): لو المخ قال «تنظيف» بس
+ *    الجملة فيها كلمة بريد من غير كلمة تنظيف، النية بتتفرض جيميل —
+ *    بيصلّح فئة الغلط دي مهما انحرف البرومبت.
+ * 6) تلخيص حر من غير قواعد (summarizeEmail) لقراية الرسايل — نية
+ *    سابعة read_email + روتين ReadFirstEmailRoutine (اختبار إثبات المخ).
  *
  * تحسين مؤجل (مكتوب في وثيقة التصميم): تخزين KV للبرومبت الثابت
  * (تعليمات النظام واحدة في كل أمر) — هيختصر زمن أول رد.
@@ -48,29 +57,42 @@ object LocalBrain {
     /** الناتج JSON قصير (~30 رمز) — 64 رمز هامش أمان. */
     private const val MAX_TOKENS = 64
 
+    /** التلخيص الحر — جملتين بالمصري، 80 رمز هامش أمان. */
+    private const val SUMMARY_MAX_TOKENS = 80
+
     /**
      * قواعد GBNF للناتج — نفس بنية json.gbnf الرسمية في llama.cpp
      * (قاعدة string منسوخة منها حرفيًا). بتفرض الشكل ده بالظبط:
-     * {"intent": "<واحدة من الست نوايا>", "slots": {"key": "value", ...}}
+     * {"intent": "<واحدة من السبع نوايا>", "slots": {"key": "value", ...}}
      */
     private val GRAMMAR = """
         root ::= "{" ws "\"intent\"" ws ":" ws intent ws "," ws "\"slots\"" ws ":" ws slots ws "}"
-        intent ::= "\"" ("open_gmail" | "cleanup" | "camera_whatsapp" | "morning_report" | "code_help" | "unknown") "\""
+        intent ::= "\"" ("open_gmail" | "read_email" | "cleanup" | "camera_whatsapp" | "morning_report" | "code_help" | "unknown") "\""
         slots ::= "{" ws (string ":" ws string (ws "," ws string ":" ws string)*)? ws "}"
         string ::= "\"" ([^"\\\x7F\x00-\x1F] | "\\" ["\\/bfnrt] | "\\u" [0-9a-fA-F]{4})* "\""
         ws ::= [ \t\n]*
     """.trimIndent()
 
     /**
-     * تعليمات النظام — قصيرة وبالإنجليزي عمدًا (النموذج أقوى فيه،
-     * والبرومبت القصير = أول رد أسرع). مثال واحد بس يكفي للمطابقة.
+     * تعليمات النظام — دمج حكم كلود النهائي (28 نوفمبر 2026) بعد استشارة
+     * Gemini وQwen: هيكل Qwen الفئوي + قاعدة Gemini السلبية، مع 3 أمثلة
+     * بس للفئات الملتبسة أو الحرجة (الغلط نفسه، التنظيف اللي شغال، البرمجة).
+     * الفعل هو اللي بيفصل open_gmail عن read_email.
      */
     private const val SYSTEM_PROMPT =
-        "You are Mido, Sherif's on-phone assistant. " +
-        "Reply with JSON only: {\"intent\": \"...\", \"slots\": {...}}. " +
-        "Intents: open_gmail, cleanup, camera_whatsapp (slots: name, message), " +
-        "morning_report, code_help (slots: question), unknown. " +
-        "Example: \"افتح الجيميل\" -> {\"intent\": \"open_gmail\", \"slots\": {}}"
+        "You are Mido. Output ONLY JSON: {\"intent\":\"<intent>\",\"slots\":{}} " +
+        "Intents: " +
+        "open_gmail: emails, messages, inbox, mail (رسايل, ايميلات, بريد, جيميل) " +
+        "read_email: open and read/summarize the first email (اقرأ, افتح أول رسالة, بتتكلم عن إيه) " +
+        "cleanup: clean phone storage only (نضف, مسح, cache, junk, تخزين) " +
+        "camera_whatsapp: send WhatsApp. slots: name, message " +
+        "morning_report: morning briefing " +
+        "code_help: programming question. slots: question " +
+        "unknown: anything else " +
+        "Messages/emails are NEVER cleanup. " +
+        "\"وريلي الرسايل\" -> {\"intent\":\"open_gmail\",\"slots\":{}} " +
+        "\"نضف الموبايل\" -> {\"intent\":\"cleanup\",\"slots\":{}} " +
+        "\"ازاي اعمل loop في كوتلن\" -> {\"intent\":\"code_help\",\"slots\":{\"question\":\"ازاي اعمل loop في كوتلن\"}}"
 
     /** قرار المخ بعد فهم الأمر. */
     sealed interface BrainDecision {
@@ -125,7 +147,7 @@ object LocalBrain {
         }
         if (h == 0L) return@withContext null
 
-        val prompt = buildPrompt(command)
+        val prompt = buildPrompt(normalizeForBrain(command))
         val out = StringBuilder()
         val result = try {
             LlamaBridge.nativeGenerateJson(h, prompt, MAX_TOKENS, GRAMMAR) { out.append(it) }
@@ -133,8 +155,60 @@ object LocalBrain {
             return@withContext null
         }
         if (result.isEmpty() || result[0] < 0) return@withContext null
-        parse(out.toString())
+        // سجل التشخيص — في نسخ الديبج بس، عشان محتوى الرسايل ميتسربش في نسخة الإصدار.
+        if (BuildConfig.DEBUG) Log.d("MIDO_DEBUG", "In: $command | Out: ${out}")
+        parse(out.toString(), command)
     }
+
+    /**
+     * تطبيع نص الأمر قبل ما يدخل المخ (حكم كلود — بحدود):
+     * شيل التشكيل والتطويل، وحّد أشكال الألف والألف المقصورة.
+     * من غير تحويل ة↔ه — التحويل ده بيعمل تصادمات جديدة.
+     * (تطبيع موجّه الكلمات مختلف عنه عمدًا: هناك ة→ه مثبّت ومُتحقق منه
+     * على الهاتف، فمحدش يلمسه.)
+     */
+    private fun normalizeForBrain(command: String): String {
+        var t = command.trim()
+        t = t.replace(Regex("[\\u064B-\\u0652\\u0640]"), "")
+        t = t.replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا')
+            .replace('ى', 'ي')
+        return t
+    }
+
+    /**
+     * لخّص رسالة في جملتين بالمصري — المسار الحر من غير قواعد
+     * (حكم كلود: برومبت عربي قصير، النص مقصوص 500 حرف، 80 رمز كحد أقصى).
+     * بيرجع null لو المخ مش متاح أو فشل — والمتصل يعرض المرسل والموضوع بس.
+     */
+    suspend fun summarizeEmail(sender: String, subject: String, body: String): String? =
+        withContext(Dispatchers.Default) {
+            if (!isModelPresent()) return@withContext null
+            val h = try {
+                ensureLoaded()
+            } catch (e: Exception) {
+                return@withContext null
+            }
+            if (h == 0L) return@withContext null
+            val userText = "لخّص الرسالة دي في جملتين بالمصري. " +
+                "المرسل: $sender. الموضوع: $subject. النص: ${body.take(500)}"
+            val prompt = buildString {
+                append("<|im_start|>system\n")
+                append("You are Mido. Answer in Arabic, briefly.")
+                append("<|im_end|>\n")
+                append("<|im_start|>user\n")
+                append(userText)
+                append("<|im_end|>\n")
+                append("<|im_start|>assistant\n")
+            }
+            val out = StringBuilder()
+            val result = try {
+                LlamaBridge.nativeGenerate(h, prompt, SUMMARY_MAX_TOKENS) { out.append(it) }
+            } catch (e: Exception) {
+                return@withContext null
+            }
+            if (result.isEmpty() || result[0] < 0) return@withContext null
+            out.toString().trim().ifBlank { null }
+        }
 
     /** قالب ChatML بتاع Qwen2.5 — من غيره النموذج بيكمل نص خام. */
     private fun buildPrompt(command: String): String = buildString {
@@ -148,15 +222,26 @@ object LocalBrain {
     }
 
     /** حوّل JSON الناتج لقرار. أي شكل مش متوقع → null (رجوع للكلمات). */
-    private fun parse(jsonText: String): BrainDecision? {
+    private fun parse(jsonText: String, rawCommand: String): BrainDecision? {
         val obj = try {
             JSONObject(jsonText.trim())
         } catch (e: Exception) {
             return null
         }
         val slots = obj.optJSONObject("slots") ?: JSONObject()
-        return when (obj.optString("intent")) {
+        val intent = obj.optString("intent")
+        // تصحيح حتمي (حكم كلود): المخ قال «تنظيف» بس الجملة فيها كلمة بريد
+        // من غير كلمة تنظيف → افرض جيميل. بيصلّح فئة الغلط دي مهما انحرف البرومبت.
+        // ملحوظة: «نظف» بالظاء — بعد شيل التشكيل «نظّف» بتبقى «نظف»، مش «نضف».
+        if (intent == "cleanup") {
+            val norm = normalizeForBrain(rawCommand)
+            val mentionsMail = listOf("رسايل", "رسائل", "ايميل", "بريد").any { norm.contains(it) }
+            val mentionsClean = listOf("نظف", "مسح", "cache").any { norm.contains(it) }
+            if (mentionsMail && !mentionsClean) return BrainDecision.Route("افتح الجيميل")
+        }
+        return when (intent) {
             "open_gmail" -> BrainDecision.Route("افتح الجيميل")
+            "read_email" -> BrainDecision.Route("اقرأ أول رسالة في الجيميل")
             "cleanup" -> BrainDecision.Route("نظّف الملفات المؤقتة")
             "camera_whatsapp" -> BrainDecision.NotReady("صوّر وابعت لصديقي")
             "morning_report" -> BrainDecision.NotReady("تقرير الصباح")
