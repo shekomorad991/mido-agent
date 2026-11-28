@@ -1,281 +1,18 @@
-# 🤖 ميدو — Mido
+# 🤖 Mido
 
-### وكيل ذكاء اصطناعي ساكن على تليفونك — مش مخ سحابي
 ### An on-device AI agent that lives on your phone — not in the cloud
 
-> **ميدو** بيفهم أوامرك بالعربي (وبالإنجليزي)، وبينفذها على جهازك نفسه — من غير ما أي بيانات تطلع من تليفونك.
-> **Mido** understands your commands in Arabic (and English) and carries them out on your own device — no data ever leaves your phone.
+> **Mido** understands your commands in Egyptian Arabic (and English) and carries them out on your own device — no data ever leaves your phone.
 
 ![Main screen](docs/images/main-screen.webp)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Android](https://img.shields.io/badge/Android-9%2B-green.svg)](https://developer.android.com)
 [![Kotlin](https://img.shields.io/badge/Kotlin-100%25-purple.svg)](https://kotlinlang.org)
-[![llama.cpp](https://img.shields.io/badge/Brain-llama.cpp%20%2B%20Qwen2.5-blue.svg)](https://github.com/ggml-org/llama.cpp)
+[![Brain](https://img.shields.io/badge/Brain-llama.cpp%20%2B%20Qwen2.5-blue.svg)](https://github.com/ggml-org/llama.cpp)
 [![Build](https://github.com/shekomorad991/mido-agent/actions/workflows/android.yml/badge.svg)](https://github.com/shekomorad991/mido-agent/actions)
 
-**🌐 اللغة / Language:** العربية أولًا في هذا الملف، ثم English below — [English version](#-english).
-
 ---
-
-## 🇪🇬 العربية
-
-## 📖 ما هو ميدو؟
-
-**ميدو** وكيل ذكاء اصطناعي شخصي يعيش على هاتفك الأندرويد. ليس تطبيق مهام جاهزة ولا مساعدًا سحابيًا — بل **عقل صغير محلي** (نموذج لغوي يعمل على الجهاز نفسه) يفهم أوامرك الحرة بالعربية المصرية، ويحوّلها إلى أفعال حقيقية: يفتح التطبيقات، يقرأ رسائلك، ينظّف الملفات المؤقتة، يصوّر ويبعت، ويتعلّم منك روتينات جديدة — **كل ده على الجهاز، من غير سحابة، ومن غير ما بياناتك تخرج من تليفونك.**
-
-وُلد المشروع على هاتف **Samsung Galaxy M30s (أندرويد 9، 4 جيجا رام)** — جهاز قديم ومتواضع، عمدًا: لو اشتغل هنا، يشتغل في أي مكان. 💪
-
-### 🎯 الفكرة في سطر
-
-> **أنت بتوصف اللي عايزه بالكلام — ميدو بيفهمه، وينفذه، ولو عايز يعمل حاجة جديدة بيتعلمها منك.**
-
-### ✨ المبادئ اللي بتحكم ميدو
-
-| المبدأ | معناه |
-|---|---|
-| 🏠 **ساكن التليفون** | التنفيذ والذاكرة والتحكم كلها على الجهاز. مفيش سحابة. |
-| 🪶 **صغير وخفيف** | أقل استهلاك ممكن للبطارية والذاكرة. مفيش شغل تقيل في الخلفية. |
-| 🤫 **هادي** | بيتكلم بس لما يكون عنده حاجة يبلغها. مفيش رغي ولا إشعارات من غير سبب. |
-| 🇪🇬 **بيتكلم مصري** | كل نصوص الواجهة والتقارير بالعربية المصرية. |
-| ✅ **بيبلغ باختصار** | تقرير الإنجاز القياسي: «خلصت» + سطر ملخص واحد — مش أكتر. |
-| 🔒 **مفيش حاجة من ورا ضهرك** | كل إجراء بيتسجل في السجل (وقته وخطواته ونتيجته)، والإشعار الثابت ظاهر دايمًا. |
-| 🛡️ **الأمان أولًا** | أي إجراء لا رجعة فيه (إرسال، حذف، دفع، نشر) محتاج موافقتك — دايمًا. |
-
----
-
-## 🚀 المميزات
-
-### ✅ شغالة دلوقتي
-
-- 🧠 **مخ محلي حقيقي** — نموذج Qwen2.5-1.5B يعمل عبر llama.cpp على الجهاز نفسه (4.3 كلمة/ثانية بخيطين، **6.8 كلمة/ثانية بـ 4 خيوط** على الـ M30s).
-- 💬 **فهم الأوامر الحرة** — مش كلمات مفتاحية بس: «وريلي الرسايل اللي وصلتني»، «شوفلي الايميلات»، «افتح الجيميل» — كلها بتتفتح صح.
-- 📧 **قراية الإيميل وتلخيصه** — «افتح أول رسالة في الجيميل وقولي بتتكلم عن إيه» → بيفتح أول رسالة ويقراها ويلخّصها في جملتين بالمصري.
-- 📬 **فتح الجيميل** — بيفتح Gmail ويتأكد إنه على صندوق الوارد قبل ما يقول «خلصت».
-- 🧹 **تنظيف الملفات المؤقتة** — من **قايمة بيضاء** أنت اللي بتملاها؛ القايمة بتبدأ فاضية فمش بيمسح أي حاجة من غير إذنك.
-- 📊 **قياس أداء المخ** — شاشة Benchmark مدمجة تقيس سرعة النموذج والذاكرة والحرارة على جهازك.
-- ⚡ **موجه سريع قبل المخ** — الأوامر المعروفة بتتنفذ فورًا (< ثانية) من غير ما تشغّل النموذج.
-
-### 🔨 تحت البناء
-
-- 🎓 **وضع التعلّم (Training Mode)** — سجّل خطواتك مرة واحدة، ميدو يعرض اللي فهمه للتصحيح والموافقة، وبعدها الروتين يبقى جاهز للتنفيذ.
-- 🗣️ **باني الروتينات بالكلام (الهدف الأصلي للتطبيق)** — توصّف الخطوات بالعربي، المخ يرتّبها كخطوات، يعرضها عليك للتصحيح والموافقة، يحفظها كروتين، وينفذها تحت إشرافك.
-- 📸 **روتين الكاميرا + واتساب** — يصوّر 3 صور ويبعتها لصديق بالكلام اللي تحدده.
-- 🌅 **تقرير الصباح** — ملخص يومك أول ما تصحى.
-- 💬 **مساعدة برمجية** — ترجمة أوامر برمجية (كلام عادي ← كود)، وشرح كود، والمساعدة في الأعطال المفاجئة.
-- 📚 **كتالوج 50+ روتين يومي** — روتينات جاهزة لأكتر حاجات الإنسان بيحتاجها على تليفونه (قريبًا في نسخة الإصدار).
-
-### 🔮 بعد كده
-
-- 🔗 **قناة تصعيد اختيارية** — لما المهمة تحتاج تفكير أصعب، ميدو يسأل مستشار خارجي (اختياري، ومقفول افتراضيًا).
-- 🐦 **ردود X/Twitter** — مسودات للمراجعة أولًا، وبعدها رد تلقائي حسب نوع الموقف.
-- 👀 **وضع المراقبة والتعلّم في الخلفية** — يلاحظ معلومات تقنية جديدة ويسألك قبل ما يحفظ أو يطبّق أي حاجة.
-
----
-
-## 📸 صور من التطبيق
-
-| الشاشة الرئيسية | تنفيذ مهمة |
-|---|---|
-| ![Main screen](docs/images/main-screen.webp) | ![Executing task](docs/images/executing-task.webp) |
-
-| وضع التعلّم | التصعيد |
-|---|---|
-| ![Training mode](docs/images/training-mode.webp) | ![Escalation](docs/images/escalation.webp) |
-
-> الصور دي نماذج تصميم (mockups) للواجهة — الشاشة الرئيسية الحقيقية شغالة على الجهاز بنفس الشكل والثيم الداكن.
-
----
-
-## 🧠 اختيار موديل المخ حسب جهازك
-
-ميدو بيشتغل بأي نموذج GGUF متوافق مع llama.cpp. النموذج **مش مدمج في التطبيق** — بتنزّله مرة واحدة على جهازك (مجلد Downloads) وبتختاره من الإعدادات.
-
-| النموذج | الحجم | الرام المطلوبة | السرعة المتوقعة | مناسب لـ |
-|---|---|---|---|---|
-| **Qwen2.5-0.5B-Instruct Q4_K_M** | ~350 ميجا | ~600 ميجا | أسرع | 📱 أجهزة 2–3 جيجا رام، أندرويد 9–10 |
-| **Qwen2.5-1.5B-Instruct Q4_K_M** ⭐ | ~986 ميجا | ~1.2 جيجا | 4–7 كلمة/ث | ✅ **الافتراضي — مُختبَر على Galaxy M30s (4 جيجا رام، أندرويد 9): 6.8 كلمة/ث بـ 4 خيوط** |
-| Qwen2.5-3B-Instruct Q4_K_M | ~1.9 جيجا | ~2.4 جيجا | أبطأ | أجهزة 6+ جيجا رام (غير مُختبَر بعد) |
-
-**القاعدة:** لو جهازك 4 جيجا رام أو أكتر → 1.5B. لو 2–3 جيجا → 0.5B. النموذج الأصغر أسرع لكن فهمه أضعف — وجرّب بنفسك من شاشة قياس الأداء المدمجة قبل ما تثبّت اختيارك.
-
-📥 **تحميل النماذج:** من [Hugging Face — bartowski/Qwen2.5-1.5B-Instruct-GGUF](https://huggingface.co/bartowski/Qwen2.5-1.5B-Instruct-GGUF) (ملف `Qwen2.5-1.5B-Instruct-Q4_K_M.gguf`) — حط الملف في مجلد Downloads على تليفونك.
-
-> ⚠️ **ملحوظة أندرويد 9:** التخزين المقيّد (Scoped Storage) مش مفروض على أندرويد 9، فميدو بيقرا ملف النموذج بمسار عادي من Downloads. على أندرويد 11+ استخدم منتقي الملفات من داخل التطبيق.
-
----
-
-## 🛡️ حماية ملفات نظام الهاتف — بروت أو من غير روت
-
-**ده وعد أساسي في المشروع، مش ميزة جانبية.**
-
-ميدو **لا يمس ملفات النظام أبدًا** — سواء كان الجهاز بروت (rooted) أو من غير روت:
-
-| الطبقة | الحماية |
-|---|---|
-| 🤖 **نظام أندرويد نفسه** | مجلدات `/system` و `/vendor` للقراءة فقط (read-only mounts). على الأجهزة العادية (من غير روت) أوامر `adb root` و `remount` بتفشل أصلًا. |
-| 👤 **صلاحيات محدودة** | `adb shell` و Shizuku بيشتغلوا كمستخدم `shell` (uid 2000) — **مش روت**. Shizuku بيدي صلاحيات واجهات النظام بس، مش وصول خام لملفات النظام. |
-| 🧹 **قايمة بيضاء للتنظيف** | روتين التنظيف بيمسح من مجلدات **أنت حددتها** وبس، والقايمة بتبدأ **فاضية**. مجلدات الصور والمستندات والتحميلات والواتساب محمية بالاسم — حتى لو كانت جوه مجلد cache. |
-| 📁 **مسارات قانونية** | كل مسار بيتحل لـ canonical path قبل الحذف، مع حارس ضد روابط symlink اللي ممكن تهرب بره المجلد المسموح. |
-| 🚫 **امتدادات محمية** | ملفات الصور والفيديو والصوت والمستندات والأرشيف وملفات APK **لا تُحذف أبدًا** — حتى لو كانت جوه مجلد cache. |
-| 🐚 **أوامر شل مقيدة** | أوامر النظام المسموحة قايمة بيضاء صغيرة (زي إيقاف تطبيق باسمه) — مفيش شل خام مفتوح. |
-| 🖥️ **من الكمبيوتر** | أي مستمع على الكمبيوتر بيعرض أفعال مسموحة بس — عمره ما يفتح شل خام على جهازك. |
-| ✋ **موافقة على كل إجراء** | الإرسال والحذف والدفع والنشر — كلها محتاجة موافقتك الصريحة، إجراءً إجراءً. |
-
-> **الخلاصة:** ميدو وكيل مساعد، مش أداة كسر حماية. لو جهازك بروت، ميدو **مش هيستخدم الروت** للمس ملفات النظام — القواعد دي ثابتة في الكود، مش في الإعدادات.
-
----
-
-## 🔐 الخصوصية
-
-- **100% محلي:** النموذج والذاكرة (Room) والتنفيذ كلها على جهازك. مفيش مزامنة سحابية.
-- **مفيش بيانات بتخرج:** أوامرك ورسايلك وسجلاتك مش بتتبعت لأي سيرفر.
-- **الإنترنت عبر الواي فاي بس:** بيانات الموبايل خارج النطاق — ميدو بيستخدم الواي فاي للبحث والتعلّم بس، وبإذنك.
-- **التصعيد اختياري:** قناة الاستشارة الخارجية مقفولة افتراضيًا، وبتتفتح بإذنك الصريح بس.
-- **مفيش كلمات سر ولا مفاتيح في الكود:** المشروع اتراجع قبل النشر العام — مفيش أي بيانات اعتماد في الكود أو في تاريخ Git.
-
----
-
-## 📲 التثبيت
-
-### من نسخة الإصدار (الأسهل)
-
-1. نزّل آخر APK من صفحة [Releases](https://github.com/shekomorad991/mido-agent/releases).
-2. ثبّتها على تليفونك (اسمح بالتثبيت من مصادر غير معروفة لمرة واحدة).
-3. نزّل ملف النموذج (Qwen2.5-1.5B) وحطه في Downloads.
-4. افتح ميدو → فعّل **خدمة الوصول** (الإعدادات ← إمكانية الوصول ← ميدو) → وافق على **استثناء البطارية**.
-5. جرّب: اكتب «افتح الجيميل».
-
-> ⚠️ **تحديث نسخة التطوير (debug):** كل بناء CI بيولّد مفتاح توقيع جديد، فالتثبيت فوق النسخة القديمة بيفشل — **احذف النسخة القديمة الأول وبعدين ثبّت الجديدة.** (نسخ الإصدار الموقعة بمفتاح ثابت مش محتاجة الخطوة دي.)
-
-### البناء من المصدر
-
-**المتطلبات:** Android Studio (Ladybug 2024.2+)، JDK 17، Android SDK 34، NDK r27c.
-
-```bash
-git clone https://github.com/shekomorad991/mido-agent.git
-cd mido-agent/app
-./gradlew assembleDebug
-# الـ APK: app/build/outputs/apk/debug/app-debug.apk
-```
-
-أو على ويندوز: شغّل `Build.bat` من مجلد `app/`.
-
-**أول تشغيل:**
-1. فعّل **خدمة الوصول**: الإعدادات ← إمكانية الوصول ← «ميدو — التحكم في الشاشة» ← تشغيل.
-2. **استثناء البطارية**: وافق على «تجاهل تحسين البطارية» عشان النظام ما يقتلوش.
-3. **Shizuku** (اختياري، للعمليات المتقدمة): افتح تطبيق Shizuku ← Start ← «Start via ADB» (مرة بعد كل إعادة تشغيل).
-   - ملحوظة: أندرويد 9 مفيهوش تصحيح لاسلكي (بيبدأ من أندرويد 11) — كل مرة بتحتاج كابل USB وكمبيوتر يشغّل `start.sh`.
-
-### البناء التلقائي (CI)
-
-كل Push على `main` بيبني نسختين عبر GitHub Actions (أوبونتو + ويندوز) — شوف [android.yml](.github/workflows/android.yml). نسخة ويندوز هي اللي بتتوزع للتجربة.
-
----
-
-## 🏗️ البنية
-
-```
-app/
-├── Build.bat                      ← بناء على ويندوز
-├── settings.gradle.kts / build.gradle.kts / gradle.properties
-├── docs/images/                   ← صور الواجهة المستخدمة في الملف ده
-└── app/
-    ├── build.gradle.kts
-    └── src/main/
-        ├── AndroidManifest.xml
-        ├── cpp/                   ← llama.cpp (بييجي وقت البناء من الوسم b12826) + llama_bridge.cpp
-        └── java/com/sherif/localagent/
-            ├── MainActivity.kt / MidoApp.kt
-            ├── identity/MidoIdentity.kt   ← قواعد هوية ميدو
-            ├── service/   ← خدمة الخمول + منفّذ المهام + حالة الوكيل
-            ├── memory/    ← Room: الروتينات + الحقائق + الدروس + السجل
-            ├── hands/     ← وصول + Shizuku + Camera2 + فتح التطبيقات
-            ├── eyes/      ← قارئ شجرة الشاشة
-            ├── brain/     ← المخ المحلي (LocalBrain + GBNF grammar) + موجّه الأوامر + code_helper
-            ├── escalation/← هيكل التصعيد (المرحلة 3)
-            ├── routines/  ← افتح الجيميل + اقرأ أول رسالة + التنظيف + أمر غير معروف
-            └── ui/        ← الشاشة الرئيسية + شاشة قياس الأداء + ViewModel + الثيم
-```
-
-**ازاي ميدو بيفهم أمرك؟**
-1. **الموجه أولًا** — الأوامر المعروفة (روتينات متعلمة) بتتنفذ فورًا من غير ما تشغّل النموذج.
-2. **المخ ثانيًا** — الأوامر الحرة بتروح للنموذج المحلي، اللي بيطلع JSON منظم (`intent` + `slots`) عبر GBNF grammar — مش كلام حر.
-3. **التنفيذ** — الروتين بيستخدم الإيدين (Accessibility + Intents + Shizuku) والعينين (شجرة الشاشة) عشان ينفذ، وبيتأكد من النتيجة على الشاشة قبل ما يقول «خلصت».
-
----
-
-## 🗺️ خارطة الطريق
-
-- [x] **المرحلة 1** — الأساس: خدمة خمول، Room، وصول، Shizuku، أول روتين (افتح الجيميل).
-- [x] **المرحلة 2 (أ)** — المخ المحلي: llama.cpp + Qwen2.5-1.5B، قياس أداء (6.8 كلمة/ث بـ 4 خيوط)، فهم الأوامر الحرة، قراية الإيميل وتلخيصه.
-- [ ] **المرحلة 2 (ب)** — باني الروتينات بالكلام + وضع التعلّم بالتسجيل + كتالوج 50+ روتين.
-- [ ] **المرحلة 3** — التصعيد المنظم + حفظ الدروس + ردود X + وضع المراقبة.
-- [ ] **الإصدار 1.0** — نسخة مستقرة موقعة + دليل داخل التطبيق + اختيار الموديل حسب الجهاز.
-
----
-
-## 🤝 المساهمة
-
-المساهمات مرحب بيها! اقرأ [CONTRIBUTING.md](CONTRIBUTING.md) لو موجود، أو ببساطة:
-
-1. اعمل Fork للمشروع.
-2. اعمل فرع جديد لميزتك (`git checkout -b feature/amazing-feature`).
-3. اكتب كودك + اختبره على جهاز حقيقي لو تقدر.
-4. ابعت Pull Request مع وصف واضح.
-
-**قواعد ذهبية للمساهمين:**
-- 🚫 **ممنوع** إضافة أي بيانات اعتماد أو مفاتيح أو كلمات سر — في الكود أو في الـ Commits.
-- 🛡️ **ممنوع** المساس بقواعد حماية ملفات النظام — أي تعديل يضعفها بيترفض.
-- ✋ **ممنوع** أي إجراء لا رجعة فيه من غير موافقة المستخدم — ده مبدأ، مش إعداد.
-- 🇪🇬 حافظ على النصوص المصرية في الواجهة — دي هوية ميدو.
-
----
-
-## 📜 التراخيص
-
-### رخصة المشروع
-
-**ميدو مرخّص تحت رخصة MIT** — استخدمه وعدّله ووزّعه بحرية، تجاريًا أو غير تجاريًا، بشرط الإبقاء على نص الرخصة وإشعار حقوق النشر. شوف الملف الكامل: [LICENSE](LICENSE).
-
-```
-MIT License — Copyright (c) 2026 Sherif Waheed
-```
-
-### تراخيص المكونات (Third-Party Licenses)
-
-المشروع مبني على مجهود مجتمعات مفتوحة المصدر — شكرًا ليهم جميعًا:
-
-| المكوّن | الرخصة | الرابط |
-|---|---|---|
-| **llama.cpp** (المحرك النيتف) | MIT | https://github.com/ggml-org/llama.cpp/blob/master/LICENSE |
-| **Qwen2.5-1.5B-Instruct** (النموذج) | Apache 2.0 | https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct |
-| **Qwen2.5 GGUF** (bartowski) | Apache 2.0 | https://huggingface.co/bartowski/Qwen2.5-1.5B-Instruct-GGUF |
-| **Shizuku API + Provider 12.1.0** | Apache 2.0 | https://github.com/RikkaApps/Shizuku |
-| **AndroidX (Room, Lifecycle, Activity)** | Apache 2.0 | https://developer.android.com/jetpack/androidx |
-| **Jetpack Compose + Material 3** | Apache 2.0 | https://developer.android.com/jetpack/compose |
-| **Kotlin + Coroutines** | Apache 2.0 | https://kotlinlang.org |
-| **Gradle + Android Gradle Plugin** | Apache 2.0 | https://gradle.org |
-
-> كل المكونات دي برخص تسمح بالاستخدام التجاري وإعادة التوزيع — وميدو نفسه MIT، فأنت حر تستخدم المشروع كله بحرية. 🎉
-
----
-
-## ⚠️ إخلاء مسؤولية
-
-ميدو مشروع تجريبي مفتوح المصدر — بيستخدم خدمة الوصول (AccessibilityService) عشان يقرأ الشاشة ويتفاعل مع التطبيقات **بناءً على أوامرك أنت وبس**. المشروع مش تابع لـ Google أو Samsung أو Meta. استخدمه على مسؤوليتك، وراجع الكود بنفسك قبل ما تثبّت أي نسخة — الكود كله قدامك. 🔍
-
----
-
-## 💬 تواصل
-
-- 🐛 **بلّغ عن مشكلة:** [Issues](https://github.com/shekomorad991/mido-agent/issues)
-- 💡 **اقترح ميزة:** [Discussions](https://github.com/shekomorad991/mido-agent/discussions)
-- ⭐ لو عجبك المشروع، دوس نجمة — دي أكتر حاجة بتساعد انتشاره!
-
----
-
-# 🇬🇧 English
 
 ## 📖 What is Mido?
 
@@ -294,19 +31,21 @@ The project was born on a **Samsung Galaxy M30s (Android 9, 4 GB RAM)** — an o
 | 🏠 **Lives on the phone** | Execution, memory and control are all on-device. No cloud. |
 | 🪶 **Small and light** | Minimal battery and memory use. No heavy background work. |
 | 🤫 **Quiet** | Speaks only when it has something to report. No chatter, no pointless notifications. |
-| 🇪🇬 **Speaks Egyptian Arabic** | All UI text and reports are in Egyptian Arabic. |
-| ✅ **Reports briefly** | Standard completion report: "خلصت" ("Done") + one summary line — nothing more. |
+| 🇪🇬 **Speaks Egyptian Arabic** | All UI text and reports are in Egyptian Arabic — that is Mido's identity. |
+| ✅ **Reports briefly** | Standard completion report: «خلصت» ("Done") + one summary line — nothing more. |
 | 🔒 **Nothing behind your back** | Every action is logged (time, steps, result), and the persistent notification is always visible. |
 | 🛡️ **Safety first** | Any irreversible action (send, delete, pay, publish) needs your approval — always. |
+
+---
 
 ## 🚀 Features
 
 ### ✅ Working now
 
 - 🧠 **A real local brain** — Qwen2.5-1.5B via llama.cpp, running on-device (4.3 tok/s on 2 threads, **6.8 tok/s on 4 threads** on the M30s).
-- 💬 **Free-command understanding** — not just keywords: "وريلي الرسايل اللي وصلتني", "شوفلي الايميلات", "افتح الجيميل" all open Gmail correctly.
-- 📧 **Read & summarize email** — "افتح أول رسالة في الجيميل وقولي بتتكلم عن إيه" → opens the first message, reads it, and summarizes it in two Egyptian-Arabic sentences.
-- 📬 **Open Gmail** — opens Gmail and verifies it is on the inbox before reporting "خلصت".
+- 💬 **Free-command understanding** — not just keywords: «وريلي الرسايل اللي وصلتني», «شوفلي الايميلات», «افتح الجيميل» all open Gmail correctly.
+- 📧 **Read & summarize email** — «افتح أول رسالة في الجيميل وقولي بتتكلم عن إيه» → opens the first message, reads it, and summarizes it in two Egyptian-Arabic sentences.
+- 📬 **Open Gmail** — opens Gmail and verifies it is on the inbox before reporting «خلصت».
 - 🧹 **Temp-file cleanup** — from a **whitelist you fill yourself**; it starts empty, so nothing is deleted without your say.
 - 📊 **Built-in brain benchmark** — measures model speed, memory and temperature on your own device.
 - ⚡ **Fast router before the brain** — known commands run instantly (<1s) without loading the model.
@@ -319,6 +58,28 @@ The project was born on a **Samsung Galaxy M30s (Android 9, 4 GB RAM)** — an o
 - 🌅 **Morning report** — your day's summary when you wake up.
 - 💬 **Code help** — natural language ↔ code, explaining code, and troubleshooting sudden bugs.
 - 📚 **50+ everyday routines catalog** — ready-made routines for the things people need most on their phones (coming in the release build).
+
+### 🔮 Later
+
+- 🔗 **Agent communication channel** — a secure channel for any agent (on the phone or on your PC) to talk to Mido: ask the brain, send commands, manage routines, offer help. See [docs/escalation-channel.md](docs/escalation-channel.md).
+- 🐦 **X/Twitter replies** — drafts for review first, then automatic replies per situation type.
+- 👀 **Background watch-and-learn mode** — notices new technical information and asks you before saving or applying anything.
+
+---
+
+## 📸 Screenshots
+
+| Main screen | Executing a task |
+|---|---|
+| ![Main screen](docs/images/main-screen.webp) | ![Executing task](docs/images/executing-task.webp) |
+
+| Training mode | Escalation |
+|---|---|
+| ![Training mode](docs/images/training-mode.webp) | ![Escalation](docs/images/escalation.webp) |
+
+> These are UI design mockups — the real main screen runs on the device with the same look and dark theme.
+
+---
 
 ## 🧠 Choosing the brain model for your phone
 
@@ -334,22 +95,30 @@ Mido runs any llama.cpp-compatible GGUF model. The model is **not bundled in the
 
 📥 **Download models:** [Hugging Face — bartowski/Qwen2.5-1.5B-Instruct-GGUF](https://huggingface.co/bartowski/Qwen2.5-1.5B-Instruct-GGUF) (`Qwen2.5-1.5B-Instruct-Q4_K_M.gguf`) — put the file in your phone's Downloads folder.
 
+> ⚠️ **Android 9 note:** scoped storage is not enforced on Android 9, so Mido reads the model file by plain path from Downloads. On Android 11+, use the in-app file picker.
+
+---
+
 ## 🛡️ System-files protection — rooted or not
 
 **This is a core promise of the project, not a side feature.**
 
 Mido **never touches system files** — whether the device is rooted or not:
 
-- 🤖 **Android itself:** `/system` and `/vendor` are read-only mounts; on stock devices `adb root`/`remount` fail anyway.
-- 👤 **Limited privileges:** `adb shell` and Shizuku run as the `shell` user (uid 2000) — **not root**. Shizuku grants system-API privileges only, never raw filesystem root.
-- 🧹 **Cleanup whitelist:** the cleanup routine deletes only from folders **you specified**; the list starts **empty**. Photos, documents, downloads and WhatsApp folders are protected by name — even inside cache dirs.
-- 📁 **Canonical paths:** every path is resolved to its canonical form before deletion, with a guard against symlink escapes.
-- 🚫 **Protected extensions:** photos, video, audio, documents, archives and APKs are **never deleted** — even inside cache folders.
-- 🐚 **Restricted shell:** allowed system commands are a tiny whitelist (e.g. force-stop by package name) — no raw shell.
-- 🖥️ **From the PC:** any PC-side listener exposes whitelisted actions only — never a raw shell on your device.
-- ✋ **Approval on every action:** send, delete, pay, publish — all need your explicit approval, one by one.
+| Layer | Protection |
+|---|---|
+| 🤖 **Android itself** | `/system` and `/vendor` are read-only mounts. On stock devices `adb root` and `remount` fail outright. |
+| 👤 **Limited privileges** | `adb shell` and Shizuku run as the `shell` user (uid 2000) — **not root**. Shizuku grants system-API privileges only, never raw filesystem root. |
+| 🧹 **Cleanup whitelist** | The cleanup routine deletes only from folders **you specified**, and the list starts **empty**. Photos, documents, downloads and WhatsApp folders are protected by name — even inside cache dirs. |
+| 📁 **Canonical paths** | Every path is resolved to its canonical form before deletion, with a guard against symlink escapes. |
+| 🚫 **Protected extensions** | Photos, video, audio, documents, archives and APKs are **never deleted** — even inside cache folders. |
+| 🐚 **Restricted shell** | Allowed system commands are a tiny whitelist (e.g. force-stop by package name) — no raw shell. |
+| 🖥️ **From the PC** | Any PC-side listener exposes whitelisted actions only — never a raw shell on your device. |
+| ✋ **Approval on every action** | Send, delete, pay, publish — all need your explicit approval, one by one. |
 
 > **Bottom line:** Mido is an assistant, not a jailbreak tool. Even if your device is rooted, Mido **will not use root** to touch system files — these rules are baked into the code, not into settings.
+
+---
 
 ## 🔐 Privacy
 
@@ -358,6 +127,25 @@ Mido **never touches system files** — whether the device is rooted or not:
 - **Wi-Fi only:** mobile data is out of scope — Mido uses Wi-Fi for research and learning only, and only with your permission.
 - **Escalation is opt-in:** the external-consultation channel is off by default and opens only with your explicit permission.
 - **No passwords or keys in the code:** the project was audited before going public — no credentials anywhere in the code or in Git history.
+
+---
+
+## 🔗 Talking to Mido from outside the phone
+
+Mido is built to be reachable — by you from your PC, and by other agents that help you — without ever opening it to the internet. Full design: **[docs/escalation-channel.md](docs/escalation-channel.md)**.
+
+**The short version:**
+
+| Direction | How | Why this way |
+|---|---|---|
+| 📱 **Phone ↔ PC** | **Tailscale** (private VPN, both devices on your tailnet) — your PC and phone get stable private IPs (e.g. `100.x.x.x`) and talk directly, encrypted, with no port forwarding. **WireGuard (DanHub)** is the fallback if Tailscale is down. | No public ports, no DDNS, no cloud relay. Only your devices can reach each other. |
+| 💻 **Commands from the PC** | Your PC sends a command to the phone over the tunnel: `POST /command` with the command text → Mido executes it like a typed command and returns the result. Same approval rules apply — irreversible actions wait for your approval on the phone. | One channel, one permission model — the PC is a remote keyboard, not a backdoor. |
+| 🤖 **Agent-to-agent** | Any agent (Dan, a local agent, another AI) opens a structured escalation: task + screen state + what it tried + where it is stuck + the decision needed. Mido's side replies with a decision **and a distilled lesson** it saves to local memory, so it won't need to ask again. | Escalations shrink over time as the local memory grows. |
+| 🔑 **Permissions** | Two scopes: **read** (brain status, logs, routine list) and **write** (execute a command, save a routine, save a lesson). Write access needs a one-time pairing code (6 digits, 10-minute expiry) plus your approval per session — and per irreversible action. | Read is safe to grant broadly; write is always gated. |
+
+> The channel is **off by default**. Nothing listens on the phone until you turn it on and pair a device.
+
+---
 
 ## 📲 Installation
 
@@ -384,11 +172,107 @@ cd mido-agent/app
 
 Or on Windows: run `Build.bat` from the `app/` folder.
 
+**First run:**
+1. Enable the **Accessibility service**: Settings → Accessibility → «ميدو — التحكم في الشاشة» → on.
+2. **Battery exemption**: approve "ignore battery optimization" so the system doesn't kill it.
+3. **Shizuku** (optional, for advanced operations): open the Shizuku app → Start → «Start via ADB» (once after every reboot).
+   - Note: Android 9 has no wireless debugging (Android 11+) — each reboot needs a USB cable and a PC to run Shizuku's `start.sh`.
+
+### Automatic builds (CI)
+
+Every push to `main` builds two variants via GitHub Actions (Ubuntu + Windows) — see [android.yml](.github/workflows/android.yml). The Windows build is the one distributed for testing.
+
+---
+
+## 🏗️ Architecture
+
+```
+app/
+├── Build.bat                      ← build on Windows
+├── settings.gradle.kts / build.gradle.kts / gradle.properties
+├── docs/
+│   ├── images/                    ← screenshots used in this file
+│   └── escalation-channel.md      ← agent communication channel design
+└── app/
+    ├── build.gradle.kts
+    └── src/main/
+        ├── AndroidManifest.xml
+        ├── cpp/                   ← llama.cpp (fetched at build time from tag b12826) + llama_bridge.cpp
+        └── java/com/sherif/localagent/
+            ├── MainActivity.kt / MidoApp.kt
+            ├── identity/MidoIdentity.kt   ← Mido's identity rules
+            ├── service/   ← idle service + task runner + agent state
+            ├── memory/    ← Room: routines + facts + lessons + logs
+            ├── hands/     ← accessibility + Shizuku + Camera2 + app launcher
+            ├── eyes/      ← screen-tree reader
+            ├── brain/     ← local brain (LocalBrain + GBNF grammar) + command router + code_helper
+            ├── escalation/← escalation stub (Phase 3)
+            ├── routines/  ← open Gmail + read first email + cleanup + unknown
+            └── ui/        ← main screen + benchmark screen + ViewModel + theme
+```
+
+**How Mido understands a command:**
+1. **Router first** — known commands (learned routines) run instantly, without loading the model.
+2. **Brain second** — free commands go to the local model, which returns structured JSON (`intent` + `slots`) through a GBNF grammar — not free prose.
+3. **Execution** — the routine uses the hands (Accessibility + Intents + Shizuku) and the eyes (screen tree) to act, and verifies the result on screen before reporting «خلصت».
+
+---
+
+## 🗺️ Roadmap
+
+- [x] **Phase 1** — Foundation: idle service, Room, accessibility, Shizuku, first routine (open Gmail).
+- [x] **Phase 2 (a)** — Local brain: llama.cpp + Qwen2.5-1.5B, benchmark (6.8 tok/s on 4 threads), free-command understanding, read & summarize email.
+- [ ] **Phase 2 (b)** — Describe-steps routine builder + training mode + 50+ routine catalog.
+- [ ] **Phase 3** — Agent communication channel (Tailscale/WireGuard, read/write scopes) + escalation with lesson saving + X replies + watch mode.
+- [ ] **Version 1.0** — Stable signed release + in-app guide + model chooser by device.
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome!
+
+1. Fork the project.
+2. Create a branch for your feature (`git checkout -b feature/amazing-feature`).
+3. Write your code + test it on a real device if you can.
+4. Open a Pull Request with a clear description.
+
+**Golden rules for contributors:**
+- 🚫 **Never** add credentials, keys or passwords — in code or in commits.
+- 🛡️ **Never** weaken the system-files protection rules — any change that weakens them is rejected.
+- ✋ **Never** add an irreversible action without user approval — that is a principle, not a setting.
+- 🇪🇬 Keep the Egyptian-Arabic UI texts — that is Mido's identity.
+
+---
+
 ## 📜 Licenses
+
+### Project license
 
 **Mido is licensed under the MIT License** — use, modify and distribute it freely, commercially or not, as long as you keep the license text and copyright notice. Full text: [LICENSE](LICENSE).
 
-Third-party components: llama.cpp (MIT), Qwen2.5 + GGUF (Apache 2.0), Shizuku (Apache 2.0), AndroidX / Jetpack Compose / Kotlin (Apache 2.0) — see the full table in the Arabic section above. 🎉
+```
+MIT License — Copyright (c) 2026 Sherif Waheed
+```
+
+### Third-party licenses
+
+This project stands on open-source communities — thank you all:
+
+| Component | License | Link |
+|---|---|---|
+| **llama.cpp** (native engine) | MIT | https://github.com/ggml-org/llama.cpp/blob/master/LICENSE |
+| **Qwen2.5-1.5B-Instruct** (model) | Apache 2.0 | https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct |
+| **Qwen2.5 GGUF** (bartowski) | Apache 2.0 | https://huggingface.co/bartowski/Qwen2.5-1.5B-Instruct-GGUF |
+| **Shizuku API + Provider 12.1.0** | Apache 2.0 | https://github.com/RikkaApps/Shizuku |
+| **AndroidX (Room, Lifecycle, Activity)** | Apache 2.0 | https://developer.android.com/jetpack/androidx |
+| **Jetpack Compose + Material 3** | Apache 2.0 | https://developer.android.com/jetpack/compose |
+| **Kotlin + Coroutines** | Apache 2.0 | https://kotlinlang.org |
+| **Gradle + Android Gradle Plugin** | Apache 2.0 | https://gradle.org |
+
+> All of these licenses allow commercial use and redistribution — and Mido itself is MIT, so you are free to use the whole project as you like. 🎉
+
+---
 
 ## ⚠️ Disclaimer
 
@@ -396,5 +280,13 @@ Mido is an experimental open-source project. It uses an AccessibilityService to 
 
 ---
 
-<p align="center">صُنع بـ ❤️ على Galaxy M30s — Made with ❤️ on a Galaxy M30s</p>
-<p align="center">⭐ لو عجبك المشروع دوس نجمة — If you like the project, give it a star!</p>
+## 💬 Contact
+
+- 🐛 **Report a bug:** [Issues](https://github.com/shekomorad991/mido-agent/issues)
+- 💡 **Suggest a feature:** [Discussions](https://github.com/shekomorad991/mido-agent/discussions)
+- ⭐ If you like the project, give it a star — that's what helps it spread!
+
+---
+
+<p align="center">Made with ❤️ on a Galaxy M30s</p>
+<p align="center">⭐ If you like the project, give it a star!</p>
