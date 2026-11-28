@@ -19,6 +19,8 @@ object ScreenReader {
 
     private fun walk(node: AccessibilityNodeInfo, depth: Int, out: MutableList<String>, max: Int) {
         if (out.size >= max) return
+        // حقول كلمات السر مبتتقراش أبدًا — خصوصًا قبل التصعيد في المرحلة 3.
+        if (node.isPassword) return
         val text = node.text?.toString()?.trim().orEmpty()
         val desc = node.contentDescription?.toString()?.trim().orEmpty()
         val shown = text.ifEmpty { desc }
