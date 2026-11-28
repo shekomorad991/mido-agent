@@ -55,6 +55,20 @@ class TaskRunner(private val context: Context, private val db: AppDatabase) {
 
         /** الـ slot مشغول؟ (فحص سريع قبل المحاولة). */
         fun isBusy(): Boolean = mutex.isLocked
+
+        /**
+         * شغّل كتلة تحت نفس الـ slot الواحد — لمسارات مش روتين (زي /brain/ask:
+         * سياقات llama.cpp مش آمنة للخيوط المتزامنة). بيرجع Busy لو الـ slot
+         * مشغول، من غير ما يستنى.
+         */
+        suspend fun <T> withSlot(block: suspend () -> T): SlotOutcome<T> {
+            if (!mutex.tryLock()) return SlotOutcome.Busy
+            try {
+                return SlotOutcome.Taken(block())
+            } finally {
+                mutex.unlock()
+            }
+        }
     }
 
     /** نفّذ أمر نصي من شريف، ورجّع تقرير مختصر (خلصت + سطر واحد). */
@@ -93,20 +107,6 @@ class TaskRunner(private val context: Context, private val db: AppDatabase) {
         val trimmed = command.trim()
         if (trimmed.isEmpty()) return "اكتب الأمر الأول."
         return runInternal(route, trimmed, source, jobId, acquireSlot = false)
-    }
-
-    /**
-     * شغّل كتلة تحت نفس الـ slot الواحد — لمسارات مش روتين (زي /brain/ask:
-     * سياقات llama.cpp مش آمنة للخيوط المتزامنة). بيرجع Busy لو الـ slot
-     * مشغول، من غير ما يستنى.
-     */
-    suspend fun <T> withSlot(block: suspend () -> T): SlotOutcome<T> {
-        if (!mutex.tryLock()) return SlotOutcome.Busy
-        try {
-            return SlotOutcome.Taken(block())
-        } finally {
-            mutex.unlock()
-        }
     }
 
     private suspend fun runInternal(
