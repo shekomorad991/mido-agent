@@ -186,7 +186,7 @@ object ChannelServer {
                 authenticate { tokenCredential ->
                     ChannelAuth.validateToken(
                         tokenCredential.token,
-                        request.origin.remoteHost,
+                        request.local.remoteHost,
                         db
                     )
                 }
@@ -194,7 +194,7 @@ object ChannelServer {
         }
         // حارس الـ IP — قبل أي توجيه: أي عنوان برّه النطاقات الخاصة بيترفض.
         intercept(ApplicationCallPipeline.Call) {
-            val ip = call.request.origin.remoteHost
+            val ip = call.request.local.remoteHost
             if (!isAllowedRemote(ip)) {
                 call.respond(HttpStatusCode.Forbidden, ErrorBody("ip_not_allowed"))
                 finish()
