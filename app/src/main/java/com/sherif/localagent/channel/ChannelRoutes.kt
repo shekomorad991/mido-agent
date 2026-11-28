@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 /** أجسام الطلبات والردود — JSON بس. الرموز في الـ Header بس، عمرها ما تتحط في URL. */
@@ -109,7 +110,7 @@ fun Route.channelRoutes() {
             call.respond(HttpStatusCode.BadRequest, ErrorBody("bad_json"))
             return@post
         }
-        val ip = call.request.origin.remoteHost
+        val ip = call.request.local.remoteHost
         val token = ChannelAuth.redeemPairingCode(req.code, ip, server.db)
         if (token == null) {
             call.respond(HttpStatusCode.Unauthorized, ErrorBody("invalid_code"))
@@ -266,16 +267,15 @@ fun Route.channelRoutes() {
                 call.respond(HttpStatusCode.BadRequest, ErrorBody("empty_question"))
                 return@post
             }
-            val outcome = withTimeoutOrNull(ChannelServer.HANDLER_TIMEOUT_MS) {
+            val outcome: SlotOutcome<String?>? = withTimeoutOrNull(ChannelServer.HANDLER_TIMEOUT_MS) {
                 TaskRunner.withSlot { LocalBrain.ask(req.question) }
-            } ?: run {
-                call.respond(HttpStatusCode.GatewayTimeout, ErrorBody("brain_timeout"))
-                return@post
             }
             when (outcome) {
+                null ->
+                    call.respond(HttpStatusCode.GatewayTimeout, ErrorBody("brain_timeout"))
                 SlotOutcome.Busy ->
                     call.respond(HttpStatusCode.Locked, ErrorBody("busy"))
-                is SlotOutcome.Taken -> {
+                is SlotOutcome.Taken<String?> -> {
                     val answer = outcome.value
                     if (answer == null) {
                         call.respond(HttpStatusCode.ServiceUnavailable, ErrorBody("brain_unavailable"))
@@ -452,7 +452,7 @@ private suspend fun ApplicationCall.receiveCappedText(): String? {
     val buf = ByteArray(8192)
     var total = 0
     while (!channel.isClosedForRead) {
-        val n = channel.readAvailable(buf)
+        val n = channel.readAvailable(buf, 0, buf.size)
         if (n == -1) break
         total += n
         if (total > ChannelServer.MAX_BODY_BYTES) return null
