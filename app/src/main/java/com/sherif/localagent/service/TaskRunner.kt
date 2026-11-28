@@ -33,9 +33,23 @@ class TaskRunner(private val context: Context, private val db: AppDatabase) {
     suspend fun run(command: String): String {
         val trimmed = command.trim()
         if (trimmed.isEmpty()) return "اكتب الأمر الأول."
+        return runInternal(CommandRouter.route(trimmed), trimmed)
+    }
+
+    /**
+     * نفّذ روتين معيّن مباشرة (من غير توجيه بالكلمات) — للمخ المحلي
+     * (المرحلة 2): المخ حدد النية، والتنفيذ بيكمل من هنا بنفس الضمانات.
+     */
+    suspend fun runRoute(route: CommandRouter.Route, command: String): String {
+        val trimmed = command.trim()
+        if (trimmed.isEmpty()) return "اكتب الأمر الأول."
+        return runInternal(route, trimmed)
+    }
+
+    private suspend fun runInternal(route: CommandRouter.Route, command: String): String {
         if (!mutex.tryLock()) return "ميدو لسه شغال على مهمة — استنى لما يخلص"
         try {
-            return withContext(Dispatchers.IO) { execute(trimmed) }
+            return withContext(Dispatchers.IO) { execute(route, command) }
         } catch (e: CancellationException) {
             if (currentCoroutineContext().isActive) return "اتوقف بأمر من شريف" else throw e
         } finally {
@@ -43,8 +57,7 @@ class TaskRunner(private val context: Context, private val db: AppDatabase) {
         }
     }
 
-    private suspend fun execute(command: String): String {
-        val route = CommandRouter.route(command)
+    private suspend fun execute(route: CommandRouter.Route, command: String): String {
         AgentState.setBusy(route.displayName)
         AgentState.attach(currentCoroutineContext()[Job])
         val startedAt = System.currentTimeMillis()
