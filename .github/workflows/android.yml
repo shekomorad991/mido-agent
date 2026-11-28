@@ -5,6 +5,9 @@ name: Mido Android CI
 # مهمة ويندوز: بتتأكد إن المشروع بيتبني على Windows زي جهاز شريف بالظبط
 # (gradlew.bat بدل gradlew، ومسارات ويندوز) — الدقايق على ويندوز بتتحسب
 # ضعف دقايق أوبونتو في الريبو الخاص (من رصيد الـ 2000 دقيقة المجانية شهريًا).
+# المرحلة 2: البناء النيتف (llama.cpp) — المصدر بييجي وقت البناء من الوسم
+# المثبّت b12826 (مش submodule: مسار الرفع بالمتصفح مبيقدرش يعمل gitlink)،
+# وNDK r27c + CMake 3.22.1 بيتثبتوا عبر sdkmanager.
 
 on:
   push:
@@ -45,6 +48,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
+      # المرحلة 2: مصدر llama.cpp من الوسم المثبّت b12826 (حكم كلود).
+      - name: Clone llama.cpp b12826
+        run: git clone --depth 1 --branch b12826 --single-branch https://github.com/ggml-org/llama.cpp app/src/main/cpp/llama.cpp
+
+      # NDK r27c + CMake 3.22.1 (حكم كلود) — بيتثبتوا عبر sdkmanager.
+      - name: Install NDK + CMake
+        run: sdkmanager --install "ndk;27.2.12479018" "cmake;3.22.1"
+
       - name: Set up JDK 17
         uses: actions/setup-java@v5
         with:
@@ -55,6 +66,14 @@ jobs:
       # ملاحظة: الـ Android SDK مثبّت مسبقًا على ubuntu-latest وGradle بيجده
       # تلقائيًا عبر ANDROID_HOME — لا حاجة لخطوة setup-android (كانت بتفشل
       # لأن sdkmanager مش بيلاقي حزمة tools اللي اتشالت من الـ SDK الحديث).
+
+      # كاش البناء النيتف (app/.cxx) — مفتاحه الوسم + ملفات الـ cpp،
+      # عشان إعادة البناء من غير تغيير في النيتف متعيدش تجميع llama.cpp.
+      - name: Cache native build
+        uses: actions/cache@v4
+        with:
+          path: app/.cxx
+          key: cxx-${{ runner.os }}-b12826-${{ hashFiles('app/src/main/cpp/CMakeLists.txt', 'app/src/main/cpp/llama_bridge.cpp') }}
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
@@ -79,8 +98,20 @@ jobs:
   build-windows:
     runs-on: windows-latest
     steps:
+      # مسارات llama.cpp عميقة — لازم قبل الـ Checkout (حكم كلود).
+      - name: Allow long paths
+        run: git config --system core.longpaths true
+
       - name: Checkout
         uses: actions/checkout@v5
+
+      # المرحلة 2: مصدر llama.cpp من الوسم المثبّت b12826 (حكم كلود).
+      - name: Clone llama.cpp b12826
+        run: git clone --depth 1 --branch b12826 --single-branch https://github.com/ggml-org/llama.cpp app/src/main/cpp/llama.cpp
+
+      # NDK r27c + CMake 3.22.1 (حكم كلود).
+      - name: Install NDK + CMake
+        run: & "$env:ANDROID_HOME\cmdline-tools\latest\bin\sdkmanager.bat" --install "ndk;27.2.12479018" "cmake;3.22.1"
 
       - name: Set up JDK 17
         uses: actions/setup-java@v5
@@ -94,6 +125,13 @@ jobs:
       # مهمة ويندوز بتبني بس (من غير اختبارات وLint) — أوبونتو بيعملهم
       # أرخص (دقيقة ويندوز = دقيقتين من الرصيد)، والهدف هنا إثبات إن
       # البناء بيشتغل على ويندوز مش إعادة كل الفحوصات.
+
+      # كاش البناء النيتف (app/.cxx).
+      - name: Cache native build
+        uses: actions/cache@v4
+        with:
+          path: app/.cxx
+          key: cxx-${{ runner.os }}-b12826-${{ hashFiles('app/src/main/cpp/CMakeLists.txt', 'app/src/main/cpp/llama_bridge.cpp') }}
 
       - name: Build debug APK
         run: .\gradlew.bat assembleDebug --stacktrace
