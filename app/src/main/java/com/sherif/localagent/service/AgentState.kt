@@ -1,5 +1,6 @@
 package com.sherif.localagent.service
 
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -16,6 +17,18 @@ sealed class AgentStatus {
 object AgentState {
     private val _status = MutableStateFlow<AgentStatus>(AgentStatus.Idle)
     val status: StateFlow<AgentStatus> = _status
+
+    /** المهمة الجارية دلوقتي — عشان «إيقاف فوري» يلغيها فعلًا مش بس يغيّر الحالة. */
+    @Volatile
+    private var currentJob: Job? = null
+
+    fun attach(job: Job?) {
+        currentJob = job
+    }
+
+    fun cancelRunning() {
+        currentJob?.cancel()
+    }
 
     fun setBusy(taskName: String) {
         _status.value = AgentStatus.Busy(taskName)
