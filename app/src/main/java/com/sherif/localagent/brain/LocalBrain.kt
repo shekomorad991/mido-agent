@@ -109,8 +109,40 @@ object LocalBrain {
     private var handle: Long = 0
     private val loadLock = Any()
 
+    /**
+     * مسار ملف النموذج الحالي — بيبدأ من MODEL_PATH، وممكن يتغير من
+     * القناة (المرحلة 3) لملف تاني جوه مجلد models بس — بعد ما يتحرر
+     * المحمّل الأول. التبديل من القناة مربوط بفحص canonical-path هناك،
+     * فهنا مفيش أي مسار خام بيتقبل.
+     */
+    @Volatile
+    private var modelPath: String = MODEL_PATH
+
+    /** مسار النموذج الحالي (للعرض في /status). */
+    fun currentModelPath(): String = modelPath
+
+    /**
+     * بدّل ملف النموذج — بيحرر المحمّل الأول لو كان شغال. بيرجع false
+     * لو الملف مش موجود (والمسار القديم بيفضل زي ما هو).
+     */
+    fun setModelFile(file: File): Boolean {
+        if (!file.isFile) return false
+        synchronized(loadLock) {
+            if (handle != 0L) {
+                LlamaBridge.nativeFreeModel(handle)
+                handle = 0
+            }
+            modelPath = try {
+                file.canonicalPath
+            } catch (_: Exception) {
+                file.absolutePath
+            }
+        }
+        return true
+    }
+
     /** هل ملف النموذج موجود على الجهاز؟ */
-    fun isModelPresent(): Boolean = File(MODEL_PATH).exists()
+    fun isModelPresent(): Boolean = File(modelPath).exists()
 
     /** هل المخ محمّل وجاهز؟ */
     fun isLoaded(): Boolean = synchronized(loadLock) { handle != 0L }
@@ -128,7 +160,7 @@ object LocalBrain {
     private fun ensureLoaded(): Long {
         synchronized(loadLock) {
             if (handle != 0L) return handle
-            val loaded = LlamaBridge.nativeLoadModel(MODEL_PATH, N_CTX, N_BATCH, N_THREADS)
+            val loaded = LlamaBridge.nativeLoadModel(modelPath, N_CTX, N_BATCH, N_THREADS)
             handle = loaded
             return loaded
         }
@@ -209,6 +241,38 @@ object LocalBrain {
             if (result.isEmpty() || result[0] < 0) return@withContext null
             out.toString().trim().ifBlank { null }
         }
+
+    /**
+     * اسأل المخ سؤال حر (من غير قواعد GBNF) — لمسار /brain/ask في القناة.
+     * لازم يتنده تحت نفس الـ slot بتاع TaskRunner (withSlot) — سياقات
+     * llama.cpp مش آمنة للخيوط المتزامنة. بيرجع null لو المخ مش متاح أو فشل.
+     */
+    suspend fun ask(question: String): String? = withContext(Dispatchers.Default) {
+        if (!isModelPresent()) return@withContext null
+        val h = try {
+            ensureLoaded()
+        } catch (e: Exception) {
+            return@withContext null
+        }
+        if (h == 0L) return@withContext null
+        val prompt = buildString {
+            append("<|im_start|>system\n")
+            append("You are Mido. Answer in Arabic, briefly.")
+            append("<|im_end|>\n")
+            append("<|im_start|>user\n")
+            append(question.trim())
+            append("<|im_end|>\n")
+            append("<|im_start|>assistant\n")
+        }
+        val out = StringBuilder()
+        val result = try {
+            LlamaBridge.nativeGenerate(h, prompt, 128) { out.append(it) }
+        } catch (e: Exception) {
+            return@withContext null
+        }
+        if (result.isEmpty() || result[0] < 0) return@withContext null
+        out.toString().trim().ifBlank { null }
+    }
 
     /** قالب ChatML بتاع Qwen2.5 — من غيره النموذج بيكمل نص خام. */
     private fun buildPrompt(command: String): String = buildString {
