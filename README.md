@@ -12,6 +12,14 @@
 [![Brain](https://img.shields.io/badge/Brain-llama.cpp%20%2B%20Qwen2.5-blue.svg)](https://github.com/ggml-org/llama.cpp)
 [![Build](https://github.com/shekomorad991/mido-agent/actions/workflows/android.yml/badge.svg)](https://github.com/shekomorad991/mido-agent/actions)
 
+## ⬇️ Download
+
+Get the latest release (APK) from the **[Releases page](https://github.com/shekomorad991/mido-agent/releases)**.
+
+**Latest: v0.2.0** — includes the agent communication channel (Tailscale/WireGuard, read/write scopes, phone-side approval). See [docs/escalation-channel.md](docs/escalation-channel.md).
+
+> ⚠️ **Updating a debug build:** each CI build generates a new signing key, so installing over the old version fails — **uninstall the old version first, then install the new one.** (Signed release builds don't need this.)
+
 ---
 
 ## 📖 What is Mido?
