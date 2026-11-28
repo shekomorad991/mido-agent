@@ -2,6 +2,7 @@ package com.sherif.localagent.hands
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
+import android.content.Intent
 import android.graphics.Path
 import android.graphics.Rect
 import android.os.Bundle
@@ -31,7 +32,15 @@ class AgentAccessibilityService : AccessibilityService() {
 
     override fun onServiceConnected() {
         super.onServiceConnected()
+        // الحالة القديمة ممكن تضلّل الروتينات (باكدج من تشغيل سابق) — صفّرها عند كل اتصال.
+        _foregroundPackage.value = ""
         instance = this
+    }
+
+    override fun onUnbind(intent: Intent?): Boolean {
+        instance = null
+        _foregroundPackage.value = ""
+        return super.onUnbind(intent)
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
@@ -50,6 +59,7 @@ class AgentAccessibilityService : AccessibilityService() {
 
     override fun onDestroy() {
         instance = null
+        _foregroundPackage.value = ""
         super.onDestroy()
     }
 
