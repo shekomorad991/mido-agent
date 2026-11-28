@@ -1,0 +1,11 @@
+# Dependabot — ميدو
+# Shizuku مثبّت على 12.1.0 عمدًا (حكم كلود 28 نوفمبر 2026): newProcess خاص في 13.x
+# وهيتشال في API 14 — الترحيل لـ bindUserService مخطط للمرحلة 2.
+version: 2
+updates:
+  - package-ecosystem: "gradle"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    ignore:
+      - dependency-name: "dev.rikka.shizuku:*"
