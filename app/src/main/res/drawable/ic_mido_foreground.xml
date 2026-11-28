@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  أيقونة ميدو — وجه روبوت بسيط مبتسم (أبيض على خلفية كحلية غامقة).
+  مرسومة كـ Vector عشان تشتغل على أي مقاس من غير ملفات PNG.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- الهوائي -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M52,26 V14 h4 V26 z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,11 m-3,0 a3,3 0 1,1 6,0 a3,3 0 1,1 -6,0" />
+    <!-- الرأس -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,26 a28,28 0 1,1 0,56 28,28 0 1,1 0,-56 z" />
+    <!-- العينان -->
+    <path
+        android:fillColor="#0F2027"
+        android:pathData="M44,50 m-4,0 a4,4 0 1,1 8,0 a4,4 0 1,1 -8,0" />
+    <path
+        android:fillColor="#0F2027"
+        android:pathData="M64,50 m-4,0 a4,4 0 1,1 8,0 a4,4 0 1,1 -8,0" />
+    <!-- الابتسامة -->
+    <path
+        android:fillColor="#0F2027"
+        android:pathData="M45,63 c3,4.5 6,7 9,7 s6,-2.5 9,-7 l-2.5,-2 c-2.2,3 -4.3,4.5 -6.5,4.5 s-4.3,-1.5 -6.5,-4.5 z" />
+</vector>
