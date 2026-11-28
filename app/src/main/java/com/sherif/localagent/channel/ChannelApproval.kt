@@ -11,14 +11,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** نوع طلب الموافقة المعلّق على التليفون. */
-enum class ApprovalKind { COMMAND, WRITE_SCOPE, ESCALATION, HELP }
-
 /** طلب موافقة معلّق — بيظهر في واجهة القناة على التليفون للموافقة أو الرفض. */
 data class ApprovalRequest(
     val id: String,
     val description: String,
-    val kind: ApprovalKind,
+    val kind: ChannelApproval.ApprovalKind,
     /** بيانات إضافية حسب النوع: WRITE_SCOPE ← tokenHash؛ ESCALATION ← task/decision_proposal/lesson_proposal؛ HELP ← kind/title/content. */
     val payload: Map<String, String> = emptyMap(),
     val createdAt: Long = System.currentTimeMillis()
@@ -33,6 +30,9 @@ data class ApprovalRequest(
  *   بيتحفظوا بس بعد موافقة شريف هنا، ومفيش حاجة بتتنفذ تلقائيًا أبدًا.
  */
 object ChannelApproval {
+    /** نوع طلب الموافقة المعلّق على التليفون. */
+    enum class ApprovalKind { COMMAND, WRITE_SCOPE, ESCALATION, HELP }
+
     const val APPROVAL_TIMEOUT_MS = 120_000L
 
     private val _pending = MutableStateFlow<List<ApprovalRequest>>(emptyList())
