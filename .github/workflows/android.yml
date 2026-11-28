@@ -9,9 +9,34 @@ name: Mido Android CI
 on:
   push:
     branches: [ main ]
+    # تعديلات المستندات بس (README وأي md) مبتشغّلش البناء — توفير دقايق.
+    paths:
+      - 'app/**'
+      - 'gradle/**'
+      - 'gradlew'
+      - 'gradlew.bat'
+      - 'gradle.properties'
+      - 'settings.gradle.kts'
+      - 'build.gradle.kts'
+      - '.github/workflows/**'
   pull_request:
     branches: [ main ]
+    paths:
+      - 'app/**'
+      - 'gradle/**'
+      - 'gradlew'
+      - 'gradlew.bat'
+      - 'gradle.properties'
+      - 'settings.gradle.kts'
+      - 'build.gradle.kts'
+      - '.github/workflows/**'
   workflow_dispatch:
+
+# دفعات ورا بعض على نفس الفرع: التشغيل الجديد بيلغي اللي شغال —
+# بدل ما 18 رفع يستهلكوا 18 تشغيل كامل، يتبقى آخر تشغيل بس.
+concurrency:
+  group: mido-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -66,16 +91,12 @@ jobs:
 
       # الـ Android SDK مثبّت مسبقًا على windows-latest وGradle بيجده
       # تلقائيًا عبر ANDROID_HOME — لا حاجة لخطوة setup-android.
+      # مهمة ويندوز بتبني بس (من غير اختبارات وLint) — أوبونتو بيعملهم
+      # أرخص (دقيقة ويندوز = دقيقتين من الرصيد)، والهدف هنا إثبات إن
+      # البناء بيشتغل على ويندوز مش إعادة كل الفحوصات.
 
       - name: Build debug APK
         run: .\gradlew.bat assembleDebug --stacktrace
-
-      - name: Run unit tests
-        run: .\gradlew.bat testDebugUnitTest --stacktrace
-
-      - name: Lint
-        run: .\gradlew.bat lintDebug --stacktrace
-        continue-on-error: true
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
