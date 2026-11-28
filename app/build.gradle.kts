@@ -57,6 +57,11 @@ android {
 
     buildFeatures {
         compose = true
+        // إصلاح فشل CI رقم 60 (28 نوفمبر 2026): في AGP 8+ صنف BuildConfig
+        // مبيتولّدش افتراضيًا — وLocalBrain بيستخدم BuildConfig.DEBUG عشان
+        // يقيّد سجل MIDO_DEBUG بنسخ الديبج (حكم كلود). من غير السطر ده
+        // الكومبايل بيفشل بـ Unresolved reference 'BuildConfig'.
+        buildConfig = true
     }
 }
 
