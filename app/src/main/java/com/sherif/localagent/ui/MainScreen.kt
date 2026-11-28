@@ -62,8 +62,14 @@ fun MainScreen(viewModel: MainViewModel = viewModel()) {
 
     var command by remember { mutableStateOf("") }
     var selectedTab by remember { mutableStateOf(0) }
+    var showBenchmark by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+
+    if (showBenchmark) {
+        BenchmarkScreen(onBack = { showBenchmark = false })
+        return
+    }
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
@@ -187,6 +193,34 @@ fun MainScreen(viewModel: MainViewModel = viewModel()) {
                         onClick = { scope.launch { snackbar.showSnackbar("لسه في المراحل الجاية") } },
                         label = { Text("تقرير الصباح") }
                     )
+                }
+            }
+            // ——— المخ المحلي: قياس الأداء (المرحلة 2) ———
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surface
+                    )
+                ) {
+                    Column(modifier = Modifier.padding(12.dp)) {
+                        Text(
+                            text = "المخ المحلي",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "قياس أداء النموذج على جهازك (سرعة + ذاكرة + حرارة)",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Button(
+                            onClick = { showBenchmark = true },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("قياس المخ المحلي")
+                        }
+                    }
                 }
             }
             // ——— آخر المهام ———
