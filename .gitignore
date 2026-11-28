@@ -7,3 +7,6 @@
 /captures
 *.apk
 app/build/
+# مصدر llama.cpp (المرحلة 2) بييجي وقت البناء من الوسم المثبّت b12826
+# (خطوة Clone في CI) — مش ملفات في الريبو.
+app/src/main/cpp/llama.cpp/
