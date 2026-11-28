@@ -15,17 +15,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
           cache: gradle
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      # ملاحظة: الـ Android SDK مثبّت مسبقًا على ubuntu-latest وGradle بيجده
+      # تلقائيًا عبر ANDROID_HOME — لا حاجة لخطوة setup-android (كانت بتفشل
+      # لأن sdkmanager مش بيلاقي حزمة tools اللي اتشالت من الـ SDK الحديث).
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
