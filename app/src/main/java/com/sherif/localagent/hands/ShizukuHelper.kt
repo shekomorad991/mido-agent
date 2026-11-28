@@ -3,6 +3,7 @@ package com.sherif.localagent.hands
 import android.app.Activity
 import android.content.pm.PackageManager
 import android.util.Log
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
@@ -53,6 +54,7 @@ private val PKG = Regex("^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+$")
 
 /** اقفل تطبيق بالباكدج بتاعه — من غير `sh -c`، فمفيش حقن أوامر. */
 suspend fun PrivilegedShell.forceStop(pkg: String): ShellResult {
+    require(pkg != "com.sherif.localagent") { "ميدو مش بيقفل نفسه" }
     require(PKG.matches(pkg)) { "Invalid package name: $pkg" }
     return run("am", "force-stop", pkg)
 }
@@ -65,6 +67,18 @@ object ShizukuHelper {
     /** شل ميدو الافتراضي — بيتغير في المرحلة 2 لنسخة bindUserService. */
     val shell: PrivilegedShell = ShizukuShell()
 
+    // (تصحيح مراجعة كلود 28 نوفمبر 2026: طلب الإذن كان بيتسابق مع وصول الـ binder
+    //  وبيضيف مستمع جديد في كل مرة — دلوقتي بيتسجل مرة واحدة وبيستنى الـ binder.)
+    private var permissionRegistered = false
+
+    private val permissionResultListener =
+        Shizuku.OnRequestPermissionResultListener { _, grantResult ->
+            // النتيجة بتتسجل بس — مفيش حاجة بتتعمل من ورا شريف.
+            Log.i(TAG, "Shizuku permission result: $grantResult")
+        }
+
+    private val binderListener = Shizuku.OnBinderReceivedListener { askForPermissionIfNeeded() }
+
     /** هل Shizuku متاح وشغال دلوقتي؟ */
     fun isAvailable(): Boolean = try {
         Shizuku.pingBinder()
@@ -74,16 +88,24 @@ object ShizukuHelper {
 
     /**
      * اطلب إذن Shizuku من شريف (بيظهر له طلب موافقة مرة واحدة).
-     * بتتنده من الشاشة الرئيسية عند أول تشغيل.
+     * بتتنده من الشاشة الرئيسية عند أول تشغيل — وبتستنى الـ binder يوصل
+     * لو لسه مجاش (عشان كده مفيش طلب بيضيع في السباق).
      */
+    @Synchronized
     fun requestPermission(activity: Activity) {
-        if (!isAvailable()) return
+        if (permissionRegistered) return
+        permissionRegistered = true
+        Shizuku.addRequestPermissionResultListener(permissionResultListener)
+        // بيتنادى فورًا لو الـ binder موجود أصلًا.
+        Shizuku.addBinderReceivedListenerSticky(binderListener)
+    }
+
+    private fun askForPermissionIfNeeded() {
         try {
-            if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) {
-                Shizuku.addRequestPermissionResultListener { _, grantResult ->
-                    // النتيجة بتتسجل بس — مفيش حاجة بتتعمل من ورا شريف.
-                    Log.i(TAG, "Shizuku permission result: $grantResult")
-                }
+            if (!Shizuku.isPreV11() &&
+                Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED &&
+                !Shizuku.shouldShowRequestPermissionRationale()
+            ) {
                 Shizuku.requestPermission(REQUEST_CODE)
             }
         } catch (_: Exception) {
@@ -100,6 +122,8 @@ object ShizukuHelper {
         if (!isAvailable()) return false
         return try {
             shell.forceStop(packageName).exitCode == 0
+        } catch (e: CancellationException) {
+            throw e
         } catch (_: Exception) {
             false
         }
