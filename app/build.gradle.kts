@@ -59,7 +59,7 @@ dependencies {
 
     // Room — الذاكرة المحلية (المرحلة 1: هيكل + 4 جداول)
     implementation("androidx.room:room-runtime:2.6.1")
-    implementation("androidx.room:room-ktx:2.6.1")
+    implementation("androidx.room:room-ktx:2.8.5")
     ksp("androidx.room:room-compiler:2.6.1")
 
     // Shizuku — عمليات النظام المتقدمة بدون روت
