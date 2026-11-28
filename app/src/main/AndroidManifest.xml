@@ -22,6 +22,9 @@
 
     <!-- عتاد -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- الكاميرا اختيارية في ميدو (روتين التصوير لسه في المراحل الجاية) —
+         من غير السطر ده Lint بيعتبر الصلاحية معناها إن الجهاز لازم يكون فيه كاميرا. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-permission android:name="android.permission.VIBRATE" />
 
     <!-- تخزين (أندرويد 9) — التخزين مطلوب لروتين التنظيف -->
