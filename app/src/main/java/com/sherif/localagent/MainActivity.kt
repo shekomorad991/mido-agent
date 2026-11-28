@@ -3,8 +3,11 @@ package com.sherif.localagent
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -25,6 +28,11 @@ class MainActivity : ComponentActivity() {
             // النتيجة بتتسجل بس — ميدو مش بيزنّ على شريف.
         }
 
+    private val storagePermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+            // من غير إذن التخزين روتين التنظيف مش هيمسح حاجة (File.delete بتفشل بصمت).
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -40,13 +48,34 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        // 3) اطلب إذن Shizuku لو متاح (مرة واحدة — شريف بيوافق بنفسه).
+        // 3) إذن التخزين (أندرويد 9 — من غيره التنظيف مش هيشتغل).
+        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                != PackageManager.PERMISSION_GRANTED
+        ) {
+            storagePermissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        }
+
+        // 4) استثناء تحسين البطارية — عشان النظام ما يقتلش ميدو في الخلفية.
+        requestBatteryExemption()
+
+        // 5) اطلب إذن Shizuku لو متاح (مرة واحدة — شريف بيوافق بنفسه).
         ShizukuHelper.requestPermission(this)
 
         setContent {
             MidoTheme {
                 MainScreen()
             }
+        }
+    }
+
+    private fun requestBatteryExemption() {
+        val pm = getSystemService(PowerManager::class.java) ?: return
+        if (!pm.isIgnoringBatteryOptimizations(packageName)) {
+            startActivity(
+                Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+                    .setData(Uri.parse("package:$packageName"))
+            )
         }
     }
 
