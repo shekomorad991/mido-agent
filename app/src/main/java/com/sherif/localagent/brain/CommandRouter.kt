@@ -1,0 +1,42 @@
+package com.sherif.localagent.brain
+
+import com.sherif.localagent.brain.code_helper.CodeHelper
+import com.sherif.localagent.routines.CleanupRoutine
+import com.sherif.localagent.routines.OpenGmailRoutine
+import com.sherif.localagent.routines.Routine
+import com.sherif.localagent.routines.UnknownRoutine
+
+/**
+ * موجّه الأوامر — «مخ» المرحلة 1 (من غير نموذج ذكاء).
+ * مطابقة بسيطة بالكلمات المفتاحية للروتينات الثابتة المعتمدة.
+ * لو مفيش مطابقة واثقة: ميدو ما بيرتجلش — بيقول إنه لسه ما اتعلمش الأمر ده.
+ * (المرحلة 2: النموذج المحلي الصغير يفهم الأوامر الحرة.)
+ */
+object CommandRouter {
+
+    /** نتيجة التوجيه: الروتين المناسب + الاسم اللي يظهر في الإشعار والتقرير. */
+    data class Route(val displayName: String, val routine: Routine)
+
+    private val gmailWords = listOf("جيميل", "gmail", "البريد", "الايميل", "الإيميل", "الميل")
+    private val cleanupWords = listOf("نظّف", "نظف", "تنظيف", "امسح المؤقت", "فضّي", "فضي")
+
+    /** وجّه أمر نصي لأقرب روتين معروف. */
+    fun route(command: String): Route {
+        val text = command.trim()
+        val lower = text.lowercase()
+
+        // أسئلة البرمجة والكود ليها مساعدها الخاص (حتى في المرحلة 1 كهيكل).
+        if (CodeHelper.looksLikeCodeQuestion(text)) {
+            return Route("مساعدة برمجية", CodeHelper.asRoutine(text))
+        }
+        if (gmailWords.any { lower.contains(it) }) {
+            return Route("افتح الجيميل", OpenGmailRoutine)
+        }
+        if (cleanupWords.any { lower.contains(it) }) {
+            return Route("تنظيف الملفات المؤقتة", CleanupRoutine)
+        }
+
+        // مفيش مطابقة واثقة — ميدو بيعترف إنه لسه ما اتعلمش، مش بيألف.
+        return Route("أمر غير معروف", UnknownRoutine(text))
+    }
+}
