@@ -45,4 +45,7 @@
     <!-- قناة الإشعار -->
     <string name="notification_channel_name">ميدو — حالة الوكيل</string>
     <string name="notification_channel_desc">إشعار ثابت يوضح إن ميدو شغال ومستني مهمة، مع زر إيقاف فوري.</string>
+
+    <!-- قناة الوكلاء -->
+    <string name="channel_offline">القناة مش متصلة</string>
 </resources>
