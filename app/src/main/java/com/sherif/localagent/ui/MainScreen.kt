@@ -63,11 +63,17 @@ fun MainScreen(viewModel: MainViewModel = viewModel()) {
     var command by remember { mutableStateOf("") }
     var selectedTab by remember { mutableStateOf(0) }
     var showBenchmark by remember { mutableStateOf(false) }
+    var showChannel by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
     if (showBenchmark) {
         BenchmarkScreen(onBack = { showBenchmark = false })
+        return
+    }
+
+    if (showChannel) {
+        ChannelScreen(onBack = { showChannel = false })
         return
     }
 
@@ -100,8 +106,8 @@ fun MainScreen(viewModel: MainViewModel = viewModel()) {
                     label = { Text("السجل") }
                 )
                 NavigationBarItem(
-                    selected = false,
-                    onClick = { comingSoon(scope, snackbar) },
+                    selected = selectedTab == 4,
+                    onClick = { selectedTab = 4; showChannel = true },
                     icon = { Icon(Icons.Filled.Settings, contentDescription = null) },
                     label = { Text("الإعدادات") }
                 )
@@ -220,6 +226,34 @@ fun MainScreen(viewModel: MainViewModel = viewModel()) {
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text("قياس المخ المحلي")
+                        }
+                    }
+                }
+            }
+            // ——— قناة الوكلاء (المرحلة 3) ———
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surface
+                    )
+                ) {
+                    Column(modifier = Modifier.padding(12.dp)) {
+                        Text(
+                            text = "قناة الوكلاء",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "وصّل الكمبيوتر والوكلاء بميدو عبر Tailscale أو WireGuard — بموافقتك",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Button(
+                            onClick = { showChannel = true },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("قناة الوكلاء")
                         }
                     }
                 }
