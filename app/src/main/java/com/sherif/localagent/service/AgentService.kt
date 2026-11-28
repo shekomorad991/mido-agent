@@ -47,7 +47,10 @@ class AgentService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_STOP -> {
-                // إيقاف فوري: وقّف أي تنفيذ جارٍ، ورجّع ميدو للخمول، واقفل الخدمة.
+                // إيقاف فوري فعلًا: ألغي المراقبة اللي بتعيد نشر الإشعار،
+                // وألغي المهمة الجارية نفسها، ورجّع ميدو للخمول، واقفل الخدمة.
+                scope.cancel()
+                AgentState.cancelRunning()
                 AgentState.setIdle()
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
@@ -100,7 +103,7 @@ class AgentService : Service() {
         )
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_mido_foreground)
+            .setSmallIcon(R.drawable.ic_stat_mido)
             .setContentTitle(MidoIdentity.NAME)
             .setContentText(text)
             .setContentIntent(openIntent)
