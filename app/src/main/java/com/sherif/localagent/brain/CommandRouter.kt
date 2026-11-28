@@ -25,10 +25,33 @@ object CommandRouter {
         val tokens = text.lowercase()
             .split(Regex("[\\s.,!؟?،؛:()\\[\\]\"']+"))
             .filter { it.isNotEmpty() }
+            .map { normalizeToken(it) }
         return keywords.any { keyword ->
             val keywordTokens = keyword.lowercase().split(" ").filter { it.isNotEmpty() }
+                .map { normalizeToken(it) }
             tokens.windowed(keywordTokens.size).any { it == keywordTokens }
         }
+    }
+
+    /**
+     * تطبيع الكلمة العربية قبل المقارنة — من غيره المطابقة بالكلمة الكاملة
+     * بتفشل على أبسط الأوامر:
+     * - «الجيميل» ≠ «جيميل» (أداة التعريف «ال» في الأول) ← شيل «ال».
+     * - «نظّف» ≠ «نظف» (الشدة) ← شيل التشكيل كله.
+     * - «الإيميل» ≠ «الايميل» (أشكال الألف) ← وحّد الألف والـة/ى.
+     * التطبيع على الطرفين (الأمر والكلمات المفتاحية)، فالمطابقة بتفضل
+     * بالكلمة الكاملة: «ميلاد» بعد التطبيع «ميلاد» ≠ «ميل»، و«فضيحة» ≠ «فضي».
+     */
+    private fun normalizeToken(token: String): String {
+        var t = token.lowercase()
+        // شيل التشكيل والتطويل (الشدة ّ من ضمنهم).
+        t = t.replace(Regex("[\\u064B-\\u0652\\u0640]"), "")
+        // وحّد أشكال الألف والتاء المربوطة والألف المقصورة.
+        t = t.replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا')
+            .replace('ة', 'ه').replace('ى', 'ي')
+        // شيل أداة التعريف «ال» من أول الكلمة.
+        if (t.startsWith("ال") && t.length > 2) t = t.substring(2)
+        return t
     }
 
     /** وجّه أمر نصي لأقرب روتين معروف. */
