@@ -2,6 +2,7 @@ package com.sherif.localagent.memory
 
 import androidx.room.Dao
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
 
@@ -51,4 +52,23 @@ interface TaskLogDao {
 
     @Query("SELECT * FROM logs ORDER BY finishedAt DESC LIMIT :limit")
     suspend fun recentOnce(limit: Int = 20): List<TaskLog>
+}
+
+/** رموز جلسات قناة الوكلاء — بالهاش بس (المرحلة 3). */
+@Dao
+interface ChannelTokenDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(token: ChannelToken)
+
+    @Query("SELECT * FROM channel_tokens WHERE tokenHash = :hash LIMIT 1")
+    suspend fun byHash(hash: String): ChannelToken?
+
+    @Query("DELETE FROM channel_tokens WHERE expiresAt <= :now")
+    suspend fun deleteExpired(now: Long)
+
+    @Query("DELETE FROM channel_tokens WHERE tokenHash = :hash")
+    suspend fun deleteByHash(hash: String)
+
+    @Query("SELECT * FROM channel_tokens ORDER BY createdAt DESC")
+    suspend fun all(): List<ChannelToken>
 }

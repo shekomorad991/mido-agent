@@ -11,8 +11,8 @@ import androidx.room.RoomDatabase
  * إلا حزمة التصعيد المحددة (المرحلة 3).
  */
 @Database(
-    entities = [Routine::class, Fact::class, Lesson::class, TaskLog::class],
-    version = 1,
+    entities = [Routine::class, Fact::class, Lesson::class, TaskLog::class, ChannelToken::class],
+    version = 2,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -20,6 +20,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun factDao(): FactDao
     abstract fun lessonDao(): LessonDao
     abstract fun taskLogDao(): TaskLogDao
+    abstract fun channelTokenDao(): ChannelTokenDao
 
     companion object {
         @Volatile

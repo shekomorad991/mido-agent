@@ -44,3 +44,20 @@ data class TaskLog(
     val startedAt: Long,
     val finishedAt: Long
 )
+
+/**
+ * رمز جلسة قناة الوكلاء — بيتخزن الهاش (SHA-256) بس، مش الرمز نفسه،
+ * عشان لو حد قرا قاعدة البيانات ميلاقيش رمز شغال. الرمز نفسه بيتسلم
+ * مرة واحدة وقت الاقتران وبس، وبعدها مفيش أي نسخة منه على الجهاز.
+ * الصلاحية: "read" (24 ساعة) أو "write" (8 ساعات). الرمز مربوط
+ * بـ IP المصدر اللي اتولد منه — رمز من جهاز تاني مبيشتغلش.
+ * (المرحلة 3 — قناة الوكلاء.)
+ */
+@Entity(tableName = "channel_tokens")
+data class ChannelToken(
+    @PrimaryKey val tokenHash: String,   // SHA-256 hex للرمز
+    val scope: String,                   // "read" أو "write"
+    val sourceIp: String,                // الـ IP اللي اتربط بيه الرمز
+    val expiresAt: Long,
+    val createdAt: Long = System.currentTimeMillis()
+)
