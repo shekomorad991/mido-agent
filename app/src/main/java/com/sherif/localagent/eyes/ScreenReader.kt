@@ -43,6 +43,30 @@ object ScreenReader {
         return matches.firstOrNull()
     }
 
+    /**
+     * اجمع كل النصوص الظاهرة في الشجرة بالترتيب (نص + وصف محتوى)،
+     * من غير تكرار متتالي — لقراية رسالة من شاشة Gmail.
+     * (حكم كلود: جسم الرسالة في WebView ممكن ييجي فاضي أو متقطع،
+     * فجمع كل حاجة أحسن من الاعتماد على عنصر واحد.)
+     */
+    fun collectText(root: AccessibilityNodeInfo?): List<String> {
+        if (root == null) return emptyList()
+        val out = ArrayList<String>()
+        collect(root, out)
+        return out
+    }
+
+    private fun collect(node: AccessibilityNodeInfo, out: MutableList<String>) {
+        if (node.isPassword) return
+        val text = node.text?.toString()?.trim().orEmpty()
+        val desc = node.contentDescription?.toString()?.trim().orEmpty()
+        val shown = text.ifEmpty { desc }
+        if (shown.isNotEmpty() && (out.isEmpty() || out.last() != shown)) out += shown
+        for (i in 0 until node.childCount) {
+            node.getChild(i)?.let { collect(it, out) }
+        }
+    }
+
     /** دوّر على أول عنصر قابل للتمرير. */
     fun findScrollable(root: AccessibilityNodeInfo): AccessibilityNodeInfo? {
         if (root.isScrollable) return root
