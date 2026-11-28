@@ -9,6 +9,10 @@ android {
     namespace = "com.sherif.localagent"
     compileSdk = 34
 
+    // حكم كلود (28 نوفمبر 2026): NDK r27c — إصدار واحد صريح يوحّد
+    // وظيفتي CI (أوبونتو + ويندوز).
+    ndkVersion = "27.2.12479018"
+
     defaultConfig {
         applicationId = "com.sherif.localagent"
         minSdk = 28
@@ -16,6 +20,20 @@ android {
         versionCode = 1
         versionName = "0.1.0-phase1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // المرحلة 2: المخ المحلي بيشتغل arm64-v8a بس (Exynos 7904) —
+        // توفير دقايق بناء وحجم APK.
+        ndk {
+            abiFilters += "arm64-v8a"
+        }
+    }
+
+    // المرحلة 2: البناء النيتف (llama.cpp عبر CMake).
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
     }
 
     buildTypes {
