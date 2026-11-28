@@ -11,6 +11,8 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import com.sherif.localagent.MainActivity
 import com.sherif.localagent.R
+import com.sherif.localagent.channel.ChannelServer
+import com.sherif.localagent.channel.ChannelState
 import com.sherif.localagent.identity.MidoIdentity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,9 +40,16 @@ class AgentService : Service() {
     override fun onCreate() {
         super.onCreate()
         createChannel()
+        // قناة الوكلاء (المرحلة 3): السيرفر بيشتغل من هنا، وبيتطفي مع الخدمة.
+        ChannelServer.init(this)
+        if (ChannelState.enabled.value) ChannelServer.start()
         // حدّث الإشعار كل ما حالة ميدو تتغير (خمول ↔ تنفيذ).
         AgentState.status
             .onEach { updateNotification(it) }
+            .launchIn(scope)
+        // حدّث الإشعار كل ما حالة القناة تتغير (شغالة ↔ مش متصلة).
+        ChannelState.online
+            .onEach { updateNotification(AgentState.status.value) }
             .launchIn(scope)
     }
 
@@ -49,6 +58,7 @@ class AgentService : Service() {
             ACTION_STOP -> {
                 // إيقاف فوري فعلًا: ألغي المراقبة اللي بتعيد نشر الإشعار،
                 // وألغي المهمة الجارية نفسها، ورجّع ميدو للخمول، واقفل الخدمة.
+                ChannelServer.stop()
                 scope.cancel()
                 AgentState.cancelRunning()
                 AgentState.setIdle()
@@ -64,6 +74,7 @@ class AgentService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onDestroy() {
+        ChannelServer.stop()
         scope.cancel()
         super.onDestroy()
     }
@@ -85,9 +96,13 @@ class AgentService : Service() {
     }
 
     private fun buildNotification(status: AgentStatus): Notification {
-        val text = when (status) {
+        var text = when (status) {
             is AgentStatus.Idle -> getString(R.string.agent_idle) // «ميدو في انتظار مهمة»
             is AgentStatus.Busy -> getString(R.string.agent_busy, status.taskName)
+        }
+        // القناة مفعلة بس مش متصلة (مفيش عنوان خاص) — الإشعار يقول كده صراحة.
+        if (ChannelState.enabled.value && !ChannelState.online.value) {
+            text += " — " + getString(R.string.channel_offline)
         }
 
         val openIntent = PendingIntent.getActivity(
