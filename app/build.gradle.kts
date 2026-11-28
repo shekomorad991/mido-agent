@@ -2,6 +2,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("org.jetbrains.kotlin.plugin.serialization")
     id("com.google.devtools.ksp")
 }
 
@@ -17,8 +18,8 @@ android {
         applicationId = "com.sherif.localagent"
         minSdk = 28
         targetSdk = 34
-        versionCode = 1
-        versionName = "0.1.0-phase1"
+        versionCode = 2
+        versionName = "0.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // المرحلة 2: المخ المحلي بيشتغل arm64-v8a بس (Exynos 7904) —
@@ -36,6 +37,21 @@ android {
         }
     }
 
+    // توقيع نسخة الإصدار (المرحلة 3 — قناة الوكلاء):
+    // المفاتيح بتيجي من متغيرات بيئة CI بس (GitHub Secrets) — عمرها ما
+    // تتحط في الكود ده ولا في gradle.properties. من غير المتغيرات دي
+    // التوقيع بيفضل توقيع التطوير الافتراضي، والبناء مبيفشلش.
+    signingConfigs {
+        create("release") {
+            System.getenv("RELEASE_KEYSTORE_PATH")?.let { path ->
+                storeFile = file(path)
+                storePassword = System.getenv("RELEASE_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("RELEASE_KEY_ALIAS")
+                keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -43,6 +59,10 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            // وقّع بمفتاح الإصدار بس لو متغيرات البيئة موجودة (تشغيل الإصدار في CI).
+            if (System.getenv("RELEASE_KEYSTORE_PATH") != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 
@@ -94,4 +114,15 @@ dependencies {
 
     // Coroutines — العمليات غير المتزامنة (ShizukuShell بيشتغل suspend)
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+
+    // قناة الوكلاء (المرحلة 3) — Ktor CIO 2.3.12: سيرفر HTTP محلي على
+    // التليفون، بيربط على IP خاص بس (Tailscale/WireGuard)، وبيخدم أوامر
+    // الكمبيوتر والوكلاء بصلاحيات قراءة/كتابة وموافقة على التليفون.
+    implementation("io.ktor:ktor-server-core:2.3.12")
+    implementation("io.ktor:ktor-server-cio:2.3.12")
+    implementation("io.ktor:ktor-server-auth:2.3.12")
+    implementation("io.ktor:ktor-server-content-negotiation:2.3.12")
+    implementation("io.ktor:ktor-serialization-kotlinx-json:2.3.12")
+    implementation("io.ktor:ktor-server-status-pages:2.3.12")
+    implementation("org.slf4j:slf4j-android:1.7.36")
 }
