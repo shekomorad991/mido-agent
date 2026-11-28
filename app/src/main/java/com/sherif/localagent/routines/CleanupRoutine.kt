@@ -20,6 +20,9 @@ object CleanupRoutine : Routine {
 
     override val name: String = "تنظيف الملفات المؤقتة"
 
+    /** الحذف لا رجعة فيه — أي أمر تنظيف جاي من القناة بيستنى موافقة شريف. */
+    override val isIrreversible: Boolean = true
+
     const val WHITELIST_KEY = "whitelist_folder"
 
     /** أسماء مجلدات الكاش — بيتعامل مع محتواها بس، مش المجلد نفسه ككتلة. */

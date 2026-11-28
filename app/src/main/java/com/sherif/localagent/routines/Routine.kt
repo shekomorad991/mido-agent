@@ -12,6 +12,13 @@ import com.sherif.localagent.memory.AppDatabase
 interface Routine {
     val name: String
 
+    /**
+     * الفعل ده لا رجعة فيه (حذف/إرسال/دفع/نشر)؟ — لو آه، لازم موافقة
+     * صريحة على التليفون قبل التنفيذ (الموافقة بتتفرض جوه TaskRunner،
+     * مش في طبقة HTTP — فمفيش endpoint يقدر يعدّيها).
+     */
+    val isIrreversible: Boolean get() = false
+
     /** نفّذ الروتين، ورجّع ملخص النتيجة في سطر واحد. */
     suspend fun execute(context: Context, db: AppDatabase): String
 }
